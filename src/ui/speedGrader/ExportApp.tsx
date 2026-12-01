@@ -7,6 +7,7 @@ import DateRangeExportDialog from "@/ui/speedGrader/controls/DateRangeExportDial
 
 import ExportOneButton from "@/ui/speedGrader/controls/ExportOneButton";
 import ExportAllButton from "@/ui/speedGrader/controls/ExportAllButton";
+import ExportAcrossSectionsButton from "@/ui/speedGrader/controls/ExportAcrossSectionsButton";
 import {getCourseData} from "@ueu/ueu-canvas/course";
 import {useEffectAsync} from "@/ui/utils";
 
@@ -82,6 +83,7 @@ function ExportApp({initialCourse, initialAssignment}: ExportAppProps) {
     return (course && <div ref={modalContainer} data-bs-theme="light" style={{display: "contents"}}>
         {assignment && <ExportOneButton {...handlerProps} {...{course, assignment}} />}
         <ExportAllButton {...handlerProps} {...{course}}/>
+        <ExportAcrossSectionsButton {...handlerProps} {...{course}}/>
         <button onClick={(event) => {
             setMultiTermModal(true);
             event.preventDefault();
