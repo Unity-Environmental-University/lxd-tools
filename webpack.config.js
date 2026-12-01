@@ -41,22 +41,12 @@ const entry = {
   "js/rubricOrganize": "./src/ui/rubricOrganize/rubricOrganize.ts",
 };
 
-const postcssLoader = {
-  loader: "postcss-loader",
-  options: {
-    postcssOptions: {
-      plugins: function () {
-        return [require("autoprefixer")];
-      },
-    },
-  },
-};
 const cssRule = {
   test: /\.css$/, // Match regular CSS files
   // CSS modules are intentionally unsupported: no rule handles *.module.css, so importing one fails the build
   // instead of being silently bundled as global CSS.
   exclude: /\.module\.css$/,
-  use: ["style-loader", "css-loader", postcssLoader],
+  use: ["style-loader", "css-loader"],
 };
 
 const mjsRule = {
@@ -84,16 +74,6 @@ const scssRule = {
   use: [
     "style-loader",
     "css-loader",
-    {
-      loader: "postcss-loader",
-      options: {
-        postcssOptions: {
-          plugins: function () {
-            return [require("autoprefixer")];
-          },
-        },
-      },
-    },
     {
       loader: "sass-loader",
       options: {

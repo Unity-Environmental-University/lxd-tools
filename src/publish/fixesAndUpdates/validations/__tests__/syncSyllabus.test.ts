@@ -1,11 +1,15 @@
 import { getCourseById } from "@ueu/ueu-canvas";
-import { syncSyllabus } from "../syncSyllabus";
+import { syncSyllabusWithResult } from "../syncSyllabus";
 
 // Mock for the external canvas module
 type AnyObj = any;
 let mockTemplateCourse: AnyObj;
 let mockCourseInstance: AnyObj;
 let templateCourseForId: (id: number) => AnyObj;
+
+// Most of these tests only care whether the sync succeeded
+const syncSyllabus = async (course: Parameters<typeof syncSyllabusWithResult>[0]) =>
+	(await syncSyllabusWithResult(course)).success;
 
 jest.mock("@ueu/ueu-canvas", () => {
 	// A minimal Course class placeholder to satisfy TS types if needed
