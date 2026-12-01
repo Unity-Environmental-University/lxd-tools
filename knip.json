@@ -2,5 +2,7 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "tags": [
     "-lintignore"
-  ]
+  ],
+  "ignoreBinaries": ["web-ext", "google-chrome"],
+  "ignoreDependencies": ["eslint-config-react-app", "assert", "@types/assert"]
 }

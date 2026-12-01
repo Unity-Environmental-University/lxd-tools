@@ -40,7 +40,7 @@ const postcssLoader = {
   options: {
     postcssOptions: {
       plugins: function () {
-        return [require("precss"), require("autoprefixer")];
+        return [require("autoprefixer")];
       },
     },
   },
@@ -81,7 +81,7 @@ const scssRule = {
       options: {
         postcssOptions: {
           plugins: function () {
-            return [require("precss"), require("autoprefixer")];
+            return [require("autoprefixer")];
           },
         },
       },

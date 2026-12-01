@@ -1,6 +1,5 @@
 // utils/testUtils.ts
-import { AnyAction, ThunkDispatch } from "@reduxjs/toolkit";
-import { ThunkAction } from "redux-thunk";
+import { AnyAction, ThunkAction, ThunkDispatch } from "@reduxjs/toolkit";
 
 interface _TestAsyncThunkParams<ThunkParams extends ThunkDispatch<any, unknown, AnyAction>> {
   thunk: ThunkAction<Promise<void>, any, unknown, AnyAction>;
