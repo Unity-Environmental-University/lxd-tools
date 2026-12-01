@@ -8,9 +8,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Resurfaced export across sections button for speed grader
+
 ### Changed
 
 ### Internal
+
+- Installed knip
+- Got rid of unused dependencies, exports, types, and files
 
 ## 3.3.1
 
