@@ -17,7 +17,7 @@ This guide will walk you through setting up your local development environment f
 ### Prerequisites
 
 - [**Git:**](https://git-scm.com/install/) Ensure you have Git installed and configured.
-- **[Node.js](https://nodejs.org/en/download) & [npm](https://docs.npmjs.com/downloading-and-installing-node-js-and-npm):** Verify that your Node.js and npm installations are up-to-date.
+- **[Node.js](https://nodejs.org/en/download) & [npm](https://docs.npmjs.com/downloading-and-installing-node-js-and-npm):** Use Node.js 20.19 or newer, 22.13 or newer, or 24 or newer (CI uses 24), and keep npm up to date.
 - **Existing Tools:**
   - [**lxd-tools**](https://github.com/Unity-Environmental-University/lxd-tools) repository
 - [**GitHub Desktop**](https://desktop.github.com/download/)(optional): Depending on your familiarity working with Git in the command line, GitHub Desktop may be a helpful tool for pulling repos and committing your code changes.
@@ -52,6 +52,13 @@ Note: These dependencies are also defined in the package.json of lxd-tools.
 
 2. Jest is the testing suite used for unit testing. Any time you change code, you should run the tests to make sure they still pass. Tests can be run with the command `npm test`.
 
+3. Before you push, also run the other checks that CI runs on every push:
+   - `npm run lint` runs ESLint.
+   - `npm run typecheck` runs the TypeScript compiler without building.
+   - `npm run knip` finds unused files, exports and dependencies. If it reports something that is intentional, see the Knip notes in [AGENTS.md](AGENTS.md) and the [Knowledge Base](docs/KNOWLEDGE_BASE.md) before deleting it.
+
+   `lint` and `typecheck` print a short "passed" message when they succeed.
+
 #### 4. Finalizing Your Changes
 
 - Features that have passed testing and are ready to go into the extension can be pushed to the current release branch.
@@ -81,14 +88,17 @@ This guide explains how to publish the LXD Extension.
     +0.1 for feature releases
     +1.0 for massive changes
 
-### 3. Run Tests
+### 3. Run Tests and Checks
 
 - **Test the Code:**  
    Run the test suite to validate that all tests pass successfully:
   `npm test`
 
+- **Run the Other Checks:**  
+   Run `npm run lint`, `npm run typecheck` and `npm run knip`. CI runs all of these on every push, so a failure here will fail the pull request.
+
 - **Fix Any Failures:**  
-   If any tests fail, resolve the issues before proceeding.
+   If any tests or checks fail, resolve the issues before proceeding.
 
 ### 4. Build Locally and Test Manually
 
@@ -129,8 +139,8 @@ See [docs/BUILD_PROCESS.md](docs/BUILD_PROCESS.md) for details, including how to
    - Consolidate updates from various branches into the release branch.
 2. **Increment the Version:**
    - Run `npm version <new version>` (updates `package.json` and `package-lock.json`; no commit or tag is made).
-3. **Run Tests:**
-   - Run `npm test` Ensure all tests pass (fix any failing tests).
+3. **Run Tests and Checks:**
+   - Run `npm test`, `npm run lint`, `npm run typecheck` and `npm run knip`. Ensure everything passes (fix any failures).
 4. **Build Locally**
    - Run `npm run build` to build the extension locally for testing.
 5. **Manual Testing:**

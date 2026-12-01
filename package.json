@@ -70,8 +70,8 @@
     "watch:dev": "cross-env BUILD_OUTPUT_DIR=lxd-extension-build webpack -w --config webpack.config.js",
     "pack:crx": "google-chrome --pack-extension=dist --pack-extension-key=chrome-key.pem && mv dist.crx \"dist/lxd-extension-$(node -p 'require(\"./package.json\").version').crx\"",
     "test": "jest",
-    "lint": "eslint && echo Lint passed",
-    "typecheck": "tsc --noEmit && echo Typecheck passed",
+    "lint": "eslint && echo ✅ ESLint passed",
+    "typecheck": "tsc --noEmit && echo ✅ TypeScript compilation passed",
     "knip": "knip"
   },
   "eslintConfig": {
