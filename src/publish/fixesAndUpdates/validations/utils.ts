@@ -24,10 +24,15 @@ export type ValidationResult<UserDataType = unknown> = {
 }
 
 
-export function stringsToMessageResult(value: string[] | string, links?: string[] | string) {
-    const messageResult: MessageResult = {bodyLines: Array.isArray(value) ? value : [value]}
-    if (links) messageResult.links = Array.isArray(links) ? links : [links]
-    return messageResult;
+function stringsToMessageResult(
+	value: string[] | string,
+	links?: string[] | string,
+) {
+	const messageResult: MessageResult = {
+		bodyLines: Array.isArray(value) ? value : [value],
+	};
+	if (links) messageResult.links = Array.isArray(links) ? links : [links];
+	return messageResult;
 }
 
 function ensureMessageResults(value: string | string[] | MessageResult[] | MessageResult) {
@@ -192,24 +197,7 @@ export function badContentRunFunc<
 }
 
 
-export function badSyllabusRunFunc(
-    badTest: RegExp,
-) {
-    if(!badTest.global) badTest = new RegExp(badTest, 'g');
-    return async (course: ISyllabusHaver) => {
-        const syllabus = await course.getSyllabus();
-        const match = syllabus.match(badTest);
-        const success = match === null;
-        return testResult(success, {
-            failureMessage: matchHighlights(syllabus, badTest),
-            links: [`/courses/${course.id}/assignments/syllabus`]
-        })
-    }
-}
-
-
-
-export const queryFindFirst = <T extends Element>(
+const queryFindFirst = <T extends Element>(
     el: Element,
     querySelector: string,
     filter: (element: T) => boolean
@@ -222,7 +210,8 @@ export const queryFindFirst = <T extends Element>(
 };
 
 
-export const isCorrectSectionFunc = (sectionHeaderSearch: string | RegExp) =>
+const isCorrectSectionFunc =
+	(sectionHeaderSearch: string | RegExp) =>
     ({innerText, textContent}:HTMLElement) =>
         (innerText ?? textContent)?.search(sectionHeaderSearch) > -1 || false;
 
@@ -276,7 +265,10 @@ export const isCorrectSectionFunc = (sectionHeaderSearch: string | RegExp) =>
  *     }
  * }
  */
-export type ValidationErrorUserData<CourseType extends IIdHaver, DataType extends Record<string, any>> = {
+type ValidationErrorUserData<
+	CourseType extends IIdHaver,
+	DataType extends Record<string, any>,
+> = {
     course: CourseType;
     error?: unknown;
     additionalInfo?: Record<string, unknown>;
@@ -296,7 +288,7 @@ export type InSyllabusSectionFuncUserData =
     | { sectionEl: HTMLElement | null | undefined; syllabusEl: HTMLElement, headerEl: HTMLElement | null | undefined }
     | InSyllabusSectionFuncErrorData;
 
-export function syllabusToEl(syllabus: string): HTMLElement {
+function syllabusToEl(syllabus: string): HTMLElement {
     return parseHtmlInert(syllabus);
 }
 
@@ -476,22 +468,6 @@ export function addSyllabusSectionFix(
             userData: {sectionEl, syllabusEl},
             failureMessage,
         });
-    }
-}
-
-
-export function badSyllabusFixFunc(
-    validateRegEx: RegExp,
-    replace: string | ((str: string, ...args: any[]) => string)
-) {
-    const replaceText = replaceTextFunc(validateRegEx, replace);
-    return async (course: ISyllabusHaver) => {
-        try {
-            await fixSyllabus(course, validateRegEx, replaceText);
-            return testResult<never>(true)
-        } catch (e) {
-            return errorMessageResult(e)
-        }
     }
 }
 

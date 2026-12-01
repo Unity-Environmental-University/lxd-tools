@@ -61,7 +61,7 @@ export const TermPicker = ({ onPickTerms }: TermPickerProps) => {
   );
 };
 
-export const showOngoingTermsFirst = (a: ITermData, b: ITermData) => {
+const showOngoingTermsFirst = (a: ITermData, b: ITermData) => {
   const now = Date.now();
 
   const startA = new Date(a.start_at).getTime();

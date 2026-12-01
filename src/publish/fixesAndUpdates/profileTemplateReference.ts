@@ -79,7 +79,7 @@ export const PROFILE_TEMPLATE_NOTES = [
  * real Canvas page as a data-profile-help box (so it's stripped automatically
  * on the first real "Set Bios" run — see profileRenderer.ts's ATTR.help).
  */
-export function renderProfileTemplateHelpHtml(): string {
+function renderProfileTemplateHelpHtml(): string {
   const rows = PROFILE_ATTR_ROWS.map(
     (row) => `<tr style="border-bottom: 1px solid #ddd;">
 <td style="padding: 4px 8px;"><code>${row.attr}</code></td>

@@ -6,7 +6,8 @@ export * from './enrollmentSelectors';
 export * from './instructorSelectors';
 
 
-export const termStateSelector = (state:RootReportingState) => state.terms;
+const termStateSelector = (state:RootReportingState) => state.terms;
 
-export const termsByIdSelector = createSelector([termStateSelector], (state) => state.termsById);
+const termsByIdSelector = createSelector([termStateSelector], (state) => state.termsById);
+/** @lintignore */
 export const termsSelector = createSelector([termsByIdSelector], termsById => Object.values(termsById));

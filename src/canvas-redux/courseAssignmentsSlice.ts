@@ -71,6 +71,7 @@ export const getSliceCourseAssignmentsData = createSelector(
     (courseAssignments) => courseAssignments?.data
 );
 
+/** @lintignore */
 export const getSliceCourseAssignmentsStatus = createSelector(
     selectCourseAssignmentsState,
     (courseAssignments) => courseAssignments?.loading

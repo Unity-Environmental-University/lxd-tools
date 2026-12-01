@@ -10,4 +10,3 @@ export function apiWriteConfig(method: 'POST' | 'PUT', data: Record<string, any>
         }
     }, baseConfig);
 }
-export default apiWriteConfig;
