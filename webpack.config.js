@@ -8,7 +8,6 @@ const webpack = require("webpack");
 const packageJson = require("./package.json");
 const manifestSource = require("./manifest.source.json");
 const { TsconfigPathsPlugin } = require("tsconfig-paths-webpack-plugin");
-const _dotenv = require("dotenv").config({ path: __dirname + "/.env" });
 const isDevelopment = process.env.NODE_ENV !== "production";
 const relativeOutputDir = process.env.BUILD_OUTPUT_DIR || "dist";
 const outputPath = path.resolve(__dirname, relativeOutputDir);
@@ -47,7 +46,7 @@ const postcssLoader = {
   options: {
     postcssOptions: {
       plugins: function () {
-        return [require("precss"), require("autoprefixer")];
+        return [require("autoprefixer")];
       },
     },
   },
@@ -88,7 +87,7 @@ const scssRule = {
       options: {
         postcssOptions: {
           plugins: function () {
-            return [require("precss"), require("autoprefixer")];
+            return [require("autoprefixer")];
           },
         },
       },

@@ -1,5 +1,9 @@
-import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { createSelector } from "reselect";
+import {
+  createAsyncThunk,
+  createSelector,
+  createSlice,
+  PayloadAction,
+} from "@reduxjs/toolkit";
 import { ICourseData } from "@ueu/ueu-canvas/courseTypes";
 import { getCourseData } from "@ueu/ueu-canvas/course";
 import { GetCourseOptions } from "@ueu/ueu-canvas/course/courseTypes";
@@ -77,11 +81,13 @@ export const getWorkingCourseData = createSelector(
     (courseData) => courseData.data
 );
 
+/** @lintignore */
 export const getStatus = createSelector(
     selectCourseDataState,
     (courseData) => courseData.status
 );
 
+/** @lintignore */
 export const getError = createSelector(
     selectCourseDataState,
     (courseData) => courseData.error

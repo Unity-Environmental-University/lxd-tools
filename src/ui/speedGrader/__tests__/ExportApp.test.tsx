@@ -28,6 +28,9 @@ jest.mock('@/ui/speedGrader/controls/ExportOneButton', () => () => (
 jest.mock('@/ui/speedGrader/controls/ExportAllButton', () => () => (
     <div data-testid="export-all-button">Export All Button</div>
 ));
+jest.mock('@/ui/speedGrader/controls/ExportAcrossSectionsButton', () => () => (
+    <div data-testid="export-across-sections-button">Export Across Sections Button</div>
+));
 jest.mock('@/ui/speedGrader/controls/SpeedGraderModalDialog', () => ({show, header, message}: Record<string, any>) => (
     show ? <div data-testid="modal-dialog">{header}: {message}</div> : undefined
 ));
@@ -58,6 +61,11 @@ describe('ExportApp Component', () => {
         await act(async () => render(<ExportApp/>));
         await waitFor(() => expect(screen.getByTestId('export-one-button')).toBeInTheDocument());
         await waitFor(() => expect(screen.getByTestId('export-all-button')).toBeInTheDocument());
+    });
+
+    test('renders the across-sections (term) export button once the course is loaded', async () => {
+        await act(async () => render(<ExportApp/>));
+        await waitFor(() => expect(screen.getByTestId('export-across-sections-button')).toBeInTheDocument());
     });
 
     test('shows ModalDialog when popUp is called', async () => {

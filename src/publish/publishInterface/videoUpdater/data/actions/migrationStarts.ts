@@ -22,7 +22,7 @@ export const migrationStart = (migrationRow:IAssignmentData | IPageData | Kaltur
 }
 
 
-export const migrationDetailsStart = (migration:KalturaMigrationDetails) => {
+const migrationDetailsStart = (migration:KalturaMigrationDetails) => {
     return async (dispatch: any) => {
         dispatch({ type: MIGRATE_PAGE_START });
         try {
@@ -39,7 +39,7 @@ export const migrationDetailsStart = (migration:KalturaMigrationDetails) => {
 }
 
 
-export const migratePageStart = (pageData: IPageData) => {
+const migratePageStart = (pageData: IPageData) => {
     return async (dispatch: any) => {
         dispatch({ type: MIGRATE_PAGE_START });
         try {
@@ -54,7 +54,7 @@ export const migratePageStart = (pageData: IPageData) => {
     };
 };
 
-export const migrateAssignmentStart = (assignmentData: IAssignmentData) => {
+const migrateAssignmentStart = (assignmentData: IAssignmentData) => {
     return async (dispatch: any) => {
         dispatch({ type: MIGRATE_ASSIGNMENT_START });
         try {

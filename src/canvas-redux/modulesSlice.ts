@@ -55,10 +55,15 @@ const modulesSlice = createSlice({
     },
 });
 
+/** @lintignore */
 export const { updateModules } = modulesSlice.actions;
 
+/** @lintignore */
 export const getModules = (state: ModuleSliceInitState) => state.data;
+/** @lintignore */
 export const getModulesStatus = (state: ModuleSliceInitState) => state.loading;
+/** @lintignore */
 export const getModulesError = (state: ModuleSliceInitState) => state.error;
 export const modulesReducer = modulesSlice.reducer;
+/** @lintignore */
 export default modulesSlice.reducer;

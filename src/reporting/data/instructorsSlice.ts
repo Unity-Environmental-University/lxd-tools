@@ -56,7 +56,9 @@ const instructorsSlice = createSlice({
     },
 });
 
-export const { setStatus, updateInstructors } = instructorsSlice.actions;
+/** @lintignore */
+export const { setStatus } = instructorsSlice.actions;
+export const { updateInstructors } = instructorsSlice.actions;
 export const instructorReducer = instructorsSlice.reducer;
 
 // Selector to retrieve all instructors as an array

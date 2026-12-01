@@ -43,7 +43,7 @@ export function getModuleInfo(
   };
 }
 
-export function getContentItemId(contentItem: CanvasData, type: ModuleItemType) {
+function getContentItemId(contentItem: CanvasData, type: ModuleItemType) {
   if (type === "Discussion") return contentItem.discussion_topic.id;
   if (type === "Quiz") return contentItem.quiz_id;
   return contentItem.id;

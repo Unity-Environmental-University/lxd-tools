@@ -25,7 +25,7 @@ export type CourseUpdateInterfaceProps = {
 	refreshCourse: () => Promise<void>;
 };
 
-export class MismatchedUnloadError extends Error {
+class MismatchedUnloadError extends Error {
 	public name = "Mismatched Unload Error";
 }
 
