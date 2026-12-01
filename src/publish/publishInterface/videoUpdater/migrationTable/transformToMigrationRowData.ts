@@ -4,7 +4,7 @@ import {MigrationRowData} from "@publish/publishInterface/videoUpdater/migration
 import {IAssignmentData} from "@ueu/ueu-canvas/content/types";
 
 // Define the union type for transformable data
-export type TransformableData = KalturaMigrationDetails | IPageData | IAssignmentData;
+type TransformableData = KalturaMigrationDetails | IPageData | IAssignmentData;
 
 const transformToMigrationRowData = (migration?: TransformableData): MigrationRowData => {
     if (!migration) {

@@ -1,7 +1,0 @@
-
-//Syllabus Tests
-
-
-export default [
-
-];

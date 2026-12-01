@@ -41,11 +41,12 @@ export async function getInstances(): Promise<Record<string, CanvasInstance>> {
   return DEFAULT_INSTANCES;
 }
 
+/** @lintignore */
 export async function saveInstances(instances: Record<string, CanvasInstance>): Promise<void> {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(instances));
 }
 
-export function getInstanceFromOrigin(origin: string, instances: Record<string, CanvasInstance>): CanvasInstance | null {
+function getInstanceFromOrigin(origin: string, instances: Record<string, CanvasInstance>): CanvasInstance | null {
   for (const instance of Object.values(instances)) {
     if (instance.origin === origin) {
       return instance;

@@ -389,23 +389,8 @@ async function updateAssignmentDates(courseId: number, startDate: PlainDate, wor
   return updatedAssignments.map((assignment, i) => ({ assignment, newDueAt: newDueDates[i] }));
 }
 
-export function SyllabusAffectedItemsRows(courseId: number, results: { html: string; changedText: string[] }) {
-  return results.changedText.map((changedText) => (
-    <>
-      <div className={"col-sm-6"}>
-        <strong>Change:</strong>
-        {changedText}
-      </div>
-      <div className={"col-sm-6"}>
-        <a href={`/api/v1/courses/${courseId}/assignments/syllabus`} target={"_blank"}>
-          Syllabus
-        </a>
-      </div>
-    </>
-  ));
-}
 
-export function ContentAffectedRow(item: BaseContentItem, dueAt?: Date | null) {
+function ContentAffectedRow(item: BaseContentItem, dueAt?: Date | null) {
   const displayDate = dueAt !== undefined ? dueAt : item.dueAt;
   return (
     <>

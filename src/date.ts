@@ -109,10 +109,6 @@ export function oldDateToPlainDate(date: Date) {
   return Temporal.PlainDate.from(data);
 }
 
-export class StringNotAMonthDateError extends Error {
-  name = "StringNotAMonthDateError";
-}
-
 export class MalformedDateError extends Error {
   name = "MalformedDateError";
 }

@@ -334,7 +334,7 @@ function ValidationResultsForCourse({
 }
 
 
-export type CourseLinkProps = {
+type CourseLinkProps = {
     course: Course, label?: string
 }
 

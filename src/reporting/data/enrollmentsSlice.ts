@@ -2,7 +2,7 @@ import {createSlice, PayloadAction} from "@reduxjs/toolkit";
 import {EnrollmentData} from '@ueu/ueu-canvas'
 import {LoadStatus} from "@/reporting/data/loadStatus";
 
-export type UpdateEnrollmentAction = PayloadAction<{
+type UpdateEnrollmentAction = PayloadAction<{
     enrollment: EnrollmentData,
 }>
 export type EnrollmentsState = {
@@ -17,7 +17,7 @@ const enrollmentsInitialState: EnrollmentsState = {
     enrollmentsByUserId: {},
     loadStatusByUserId: {},
 }
-export const enrollmentsSlice = createSlice({
+const enrollmentsSlice = createSlice({
     name: "enrollments",
     initialState: enrollmentsInitialState,
     reducers: {
@@ -51,7 +51,9 @@ export const enrollmentsSlice = createSlice({
 
 })
 
-export const { clear, setUserEnrollmentsStatus, updateEnrollment } = enrollmentsSlice.actions;
+/** @lintignore */
+export const { clear } = enrollmentsSlice.actions;
+export const { setUserEnrollmentsStatus, updateEnrollment } = enrollmentsSlice.actions;
 
 
 export const enrollmentsReducer = enrollmentsSlice.reducer;

@@ -74,13 +74,13 @@ export async function addOpenAllLinksButton(
     return btn;
 }
 
-export function openContentFiles(contentItem: BaseContentItem) {
+function openContentFiles(contentItem: BaseContentItem) {
     if(!contentItem.body) return;
     const urls = new Set(getFileLinks(contentItem.body, contentItem.courseId));
     for (const url of urls) window.open(url, "_blank");
 }
 
-export function openContentExternalLinks(contentItem: BaseContentItem) {
+function openContentExternalLinks(contentItem: BaseContentItem) {
     if(!contentItem.body) return;
     const urls = new Set(getExternalLinks(contentItem.body, contentItem.courseId));
     for (const url of urls) window.open(url, "_blank");

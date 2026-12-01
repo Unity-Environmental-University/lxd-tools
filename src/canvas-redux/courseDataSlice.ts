@@ -81,11 +81,13 @@ export const getWorkingCourseData = createSelector(
     (courseData) => courseData.data
 );
 
+/** @lintignore */
 export const getStatus = createSelector(
     selectCourseDataState,
     (courseData) => courseData.status
 );
 
+/** @lintignore */
 export const getError = createSelector(
     selectCourseDataState,
     (courseData) => courseData.error

@@ -69,8 +69,10 @@ const selectCoursePages = (state: { coursePages: CoursePagesState }) => state.co
 
 export const getSliceCoursePagesData = createSelector(selectCoursePages, (coursePages) => coursePages.data);
 
+/** @lintignore */
 export const getSliceCoursePagesStatus = createSelector(selectCoursePages, (coursePages) => coursePages.loading);
 
+/** @lintignore */
 export const getSliceCoursePagesError = createSelector(selectCoursePages, (coursePages) => coursePages.error);
 
 export const { updateCoursePages } = coursePagesSlice.actions;

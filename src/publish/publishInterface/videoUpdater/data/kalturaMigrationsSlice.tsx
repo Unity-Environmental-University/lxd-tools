@@ -11,7 +11,7 @@ const initialState: KalturaMigrationsState = {
 };
 
 // Create a slice for Kaltura migrations
-export const kalturaMigrationsSlice = createSlice({
+const kalturaMigrationsSlice = createSlice({
   name: "kaltura",
   initialState,
   extraReducers: (builder) =>
@@ -83,6 +83,7 @@ type PartialRootState = {
 // Base selector for accessing the courseAssignments slice
 const selectKalturaState = (state: PartialRootState) => state.kaltura;
 
+/** @lintignore */
 export const selectKalturaStatus = createSelector(selectKalturaState, (state) => {
   return {
     status: state.status,
@@ -92,9 +93,13 @@ export const selectKalturaStatus = createSelector(selectKalturaState, (state) =>
 });
 
 // Export actions and reducer
+/** @lintignore */
 export const {
   migrationSucceeded,
   migrationFailed,
+  saveMigrationsToLocalStorage,
+} = kalturaMigrationsSlice.actions;
+export const {
   resetKalturaState,
   addMigration,
   updateMigration,
@@ -102,7 +107,6 @@ export const {
   // resetMigrationStatus,
   // abortMigration,
   loadMigrationsFromLocalStorage,
-  saveMigrationsToLocalStorage,
 } = kalturaMigrationsSlice.actions;
 
 export const kalturaMigrationsReducer = kalturaMigrationsSlice.reducer;

@@ -14,11 +14,13 @@ export const selectEnrollmentsByCourseId = ({enrollments}: RootReportingState) =
 export const selectEnrollmentsByUserId = ({enrollments}: RootReportingState) =>
     enrollments.enrollmentsByUserId;
 
+/** @lintignore */
 export const getEnrollment = (id:number) => createSelector(
     [selectEnrollmentsById],
     (enrollmentsById) => enrollmentsById[id]
 );
 
+/** @lintignore */
 export const getEnrollmentByCourseId = generateGroupGetter<EnrollmentData>(
   selectEnrollmentsByCourseId,
   selectEnrollmentsById

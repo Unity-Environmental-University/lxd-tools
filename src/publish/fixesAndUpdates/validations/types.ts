@@ -4,7 +4,7 @@ import {ICanvasCallConfig} from "@ueu/ueu-canvas/canvasUtils";
 import {ValidationResult} from "@publish/fixesAndUpdates/validations/utils";
 
 
-export type RunTestFunction<T, UserDataType> =
+type RunTestFunction<T, UserDataType> =
     (course: T, config?: ICanvasCallConfig) => Promise<ValidationResult<UserDataType>>
 export type FixTestFunction<T, UserDataType, FixUserDataType = UserDataType> = (course: T, result?: ValidationResult<UserDataType>) => Promise<ValidationResult<FixUserDataType>>
 

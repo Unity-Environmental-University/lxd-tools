@@ -10,7 +10,7 @@ type PayloadParams = {
     modules: IModuleData[],
 }
 
-export type LearningMaterial = {
+type LearningMaterial = {
     module: IModuleData,
     item: IModuleItemData,
     page: IPageData,
@@ -24,7 +24,7 @@ const initialState = {
 }
 
 type State = typeof initialState;
-export const fetchLearningMaterials = createAsyncThunk(
+const fetchLearningMaterials = createAsyncThunk(
     'learningMaterials/fetchLearningMaterials',
     async ({ courseId, modules }: PayloadParams, thunkAPI) => {
         // Fetch modules if not provided
@@ -74,9 +74,14 @@ const learningMaterialsSlice = createSlice({
 });
 
 
+/** @lintignore */
 export const { updateLearningMaterials } = learningMaterialsSlice.actions;
+/** @lintignore */
 export const getLmsData = (state:State) => state.data;
+/** @lintignore */
 export const getLmsStatus = (state:State) => state.status;
+/** @lintignore */
 export const getLmsError = (state:State) => state.error;
 export const learningMaterialsReducer = learningMaterialsSlice.reducer;
+/** @lintignore */
 export default learningMaterialsSlice.reducer;

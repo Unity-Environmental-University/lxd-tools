@@ -16,7 +16,7 @@ import AssignmentKind from "@ueu/ueu-canvas/content/assignments/AssignmentKind";
 import {IAssignmentData} from "@ueu/ueu-canvas/content/types";
 
 
-export type ExportAppProps = {
+type ExportAppProps = {
     initialCourse?: ICourseData | undefined,
     initialAssignment?: IAssignmentData | undefined,
 }

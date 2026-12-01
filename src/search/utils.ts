@@ -13,7 +13,6 @@ export const BASES = {
 export type BaseKey = keyof typeof BASES;
 
 let currentBase: string = BASES.prod;
-export const getBase = () => currentBase;
 
 // switching servers invalidates the cached terms, since they come from the old server
 export function setBase(key: BaseKey) {

@@ -158,12 +158,12 @@ export function ValidationRow({
 	return <></>;
 }
 
-export function truncateMessage(messageString: string, slim?: boolean) {
+function truncateMessage(messageString: string, slim?: boolean) {
 	if (slim) return messageString.replace(/^(.{200}).*$/, "$1...");
 	return messageString;
 }
 
-export function resultStatusMessage(
+function resultStatusMessage(
 	result: ValidationResult | undefined,
 	loading: boolean,
 	slim?: boolean,

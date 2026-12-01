@@ -24,7 +24,7 @@ type SyncUndoBannerProps = {
 
 const RESTORED_MESSAGE_MS = 3000;
 
-export function syllabusUrl(courseId: number) {
+function syllabusUrl(courseId: number) {
 	return `/courses/${courseId}/assignments/syllabus`;
 }
 

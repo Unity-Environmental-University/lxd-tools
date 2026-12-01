@@ -40,7 +40,7 @@ export async function regenerateHomeTiles(course: Course) {
   console.log("done");
 }
 
-export async function generateHomeTile(module: IModuleData, courseId: number, fileUploadUrl: string) {
+async function generateHomeTile(module: IModuleData, courseId: number, fileUploadUrl: string) {
   const hometileSrcPage = await getHometileSrcPage(module, courseId);
   if (!hometileSrcPage) throw new Error("Module does not have an overview");
   const bannerImg = getBannerImage(hometileSrcPage);
