@@ -11,8 +11,6 @@
   ],
   "ignoreFiles": [
     "src/publish/fixesAndUpdates/validations/courseContent/badContentReplaceFuncs.ts",
-    "src/publish/publishInterface/videoUpdater/data/actions/finalizeMigration.ts",
-    "src/publish/publishInterface/videoUpdater/data/actions/preFinalizeMigration.ts",
     "src/publish/fixesAndUpdates/dontUseThis.ts",
     "src/publish/fixesAndUpdates/validations/courseSpecific/biol103Overwrite.ts"
   ],

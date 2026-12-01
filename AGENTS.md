@@ -20,8 +20,8 @@ Canvas pages, with separate extension popup and search pages.
   `src/publish/fixesAndUpdates/validations/`; follow the active registry rather
   than assuming every validation file is enabled.
 - `src/reporting/` and `src/admin/` contain reporting and administrative UI.
-- `src/canvas-redux/` contains shared Redux slices. Other features use their own
-  state; follow the affected feature's existing pattern.
+- State management is per feature (for example, `src/reporting/` has its own Redux
+  store); follow the affected feature's existing pattern.
 - `@ueu/ueu-canvas` supplies Canvas API models and request utilities. It is an npm
   dependency, not source maintained in this repository. Check its installed
   declarations before assuming an export exists. `src/canvasInstances.ts`
@@ -118,6 +118,11 @@ hand-editing `package.json`: it updates `package.json` and both lockfile version
 fields (`version` and `packages[""].version`) together. The repo's `.npmrc` sets
 `git-tag-version=false`, so it makes no commit or tag; `main-deploy.yml` creates
 the `v`-prefixed release tag (e.g. `v3.3.1`) and GitHub Release. Keep tokens out of `.npmrc`.
+
+Do not remind the user about version bumps, changelog entries, or other release
+housekeeping in routine task summaries. The developer already knows the release
+process. Mention it only when they ask, or when a change would actually fail
+`version-check.yml` and they are about to open or merge a PR.
 
 Keep build, packaging, artifact discovery, and distribution-copy paths aligned
 when changing output locations. Release tools have their own lockfile under

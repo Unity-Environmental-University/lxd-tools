@@ -13,8 +13,6 @@ import { runtime } from "webextension-polyfill";
 import {fetchJson} from "@ueu/ueu-canvas/fetch/fetchJson";
 import {LATEST_VERSION_MANIFEST_URL} from "@/publish/consts";
 import validations from "@publish/fixesAndUpdates/validations";
-import {Provider} from "react-redux";
-import {store} from "@publish/publishInterface/videoUpdater/data/store";
 
 
 function PublishApp() {
@@ -42,19 +40,17 @@ function PublishApp() {
 
 
     return(user && <div>
-        <Provider store={store}>
-            <CourseUpdateInterface
-                course={course}
-                parentCourse={parentCourse??undefined}
-                allValidations={validations}
-                refreshCourse={() => getCourse(true)
-            }/>
-            <PublishInterface course={course} user={user}/>
-            <AdminApp course={course} allValidations={validations}/>
-            <Row>
-                <UpdateNeeded/>
-            </Row>
-        </Provider>
+        <CourseUpdateInterface
+            course={course}
+            parentCourse={parentCourse??undefined}
+            allValidations={validations}
+            refreshCourse={() => getCourse(true)
+        }/>
+        <PublishInterface course={course} user={user}/>
+        <AdminApp course={course} allValidations={validations}/>
+        <Row>
+            <UpdateNeeded/>
+        </Row>
     </div>)
 }
 
