@@ -1,5 +1,4 @@
-import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import { createSelector } from 'reselect'; // Import createSelector for memoization
+import { createSlice, createAsyncThunk, createSelector } from '@reduxjs/toolkit'; // createSelector for memoization
 import AssignmentKind from "@ueu/ueu-canvas/content/assignments/AssignmentKind";
 import {IAssignmentData} from "@ueu/ueu-canvas/content/types";
 

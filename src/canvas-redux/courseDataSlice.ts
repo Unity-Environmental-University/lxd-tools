@@ -1,5 +1,9 @@
-import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { createSelector } from "reselect";
+import {
+  createAsyncThunk,
+  createSelector,
+  createSlice,
+  PayloadAction,
+} from "@reduxjs/toolkit";
 import { ICourseData } from "@ueu/ueu-canvas/courseTypes";
 import { getCourseData } from "@ueu/ueu-canvas/course";
 import { GetCourseOptions } from "@ueu/ueu-canvas/course/courseTypes";
