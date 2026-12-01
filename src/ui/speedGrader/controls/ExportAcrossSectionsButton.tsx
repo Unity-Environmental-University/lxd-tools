@@ -5,7 +5,7 @@ import {ICourseData} from "@ueu/ueu-canvas/courseTypes";
 import {ITermData} from "@ueu/ueu-canvas/term/Term";
 
 export type ExportSectionsButtonProps = UiHandlerProps & {
-    course: ICourseData &{ term: ITermData},
+    course: ICourseData & { term?: ITermData },
 }
 
 export default function ExportAcrossSectionsButton({course, ...handlers}: ExportSectionsButtonProps) {

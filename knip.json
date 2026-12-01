@@ -3,6 +3,26 @@
   "tags": [
     "-lintignore"
   ],
-  "ignoreBinaries": ["web-ext", "google-chrome"],
-  "ignoreDependencies": ["eslint-config-react-app", "assert", "@types/assert"]
+  "entry": [
+    "src/index.ts",
+    "src/publish/fixesAndUpdates/validations/assignments/index.tsx",
+    "src/publish/fixesAndUpdates/validations/references/index.ts",
+    "src/publish/fixesAndUpdates/validations/courseSpecific/index.ts"
+  ],
+  "ignoreFiles": [
+    "src/publish/fixesAndUpdates/validations/courseContent/badContentReplaceFuncs.ts",
+    "src/publish/publishInterface/videoUpdater/data/actions/finalizeMigration.ts",
+    "src/publish/publishInterface/videoUpdater/data/actions/preFinalizeMigration.ts",
+    "src/publish/fixesAndUpdates/dontUseThis.ts",
+    "src/publish/fixesAndUpdates/validations/courseSpecific/biol103Overwrite.ts"
+  ],
+  "ignoreBinaries": [
+    "web-ext",
+    "google-chrome"
+  ],
+  "ignoreDependencies": [
+    "eslint-config-react-app",
+    "assert",
+    "@types/assert"
+  ]
 }
