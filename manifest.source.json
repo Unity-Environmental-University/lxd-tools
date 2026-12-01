@@ -100,7 +100,7 @@
       "run_at": "document_end"
     }
   ],
-  "permissions": ["activeTab", "scripting", "storage", "downloads"],
+  "permissions": ["activeTab", "scripting", "storage"],
   "host_permissions": ["*://*.inscloudgate.com/*", "*://*.canvas-user-content.com/*", "*://*.instructure.com/*", "https://lisa.campus.unity.edu/*"],
   "optional_host_permissions": [],
   "update_url": "$BASE_URL$/update.xml",

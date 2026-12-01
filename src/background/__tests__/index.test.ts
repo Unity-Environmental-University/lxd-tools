@@ -8,7 +8,6 @@ jest.mock("webextension-polyfill", () => ({
     onMessage: { addListener: jest.fn() },
     onInstalled: { addListener: mockOnInstalledAddListener },
   },
-  action: { onClicked: { addListener: jest.fn() } },
   scripting: { executeScript: jest.fn() },
   tabs: { query: jest.fn(), sendMessage: jest.fn() },
   storage: { local: { remove: mockStorageLocalRemove } },

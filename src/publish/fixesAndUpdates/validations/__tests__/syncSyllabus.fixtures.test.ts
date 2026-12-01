@@ -1,8 +1,12 @@
 import { readFileSync } from "fs";
 import { join } from "path";
 import { getCourseById } from "@ueu/ueu-canvas";
-import { syncSyllabus, syncSyllabusWithResult } from "../syncSyllabus";
+import { syncSyllabusWithResult } from "../syncSyllabus";
 import { fingerprint, loadSnapshot } from "../syllabusUndo";
+
+// Most of these tests only care whether the sync succeeded
+const syncSyllabus = async (course: Parameters<typeof syncSyllabusWithResult>[0]) =>
+	(await syncSyllabusWithResult(course)).success;
 
 jest.mock("@ueu/ueu-canvas", () => ({ getCourseById: jest.fn() }));
 

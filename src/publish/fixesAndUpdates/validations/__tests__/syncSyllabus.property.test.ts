@@ -1,6 +1,10 @@
 import * as fc from "fast-check";
 import { getCourseById } from "@ueu/ueu-canvas";
-import { syncSyllabus } from "../syncSyllabus";
+import { syncSyllabusWithResult } from "../syncSyllabus";
+
+// Most of these tests only care whether the sync succeeded
+const syncSyllabus = async (course: Parameters<typeof syncSyllabusWithResult>[0]) =>
+	(await syncSyllabusWithResult(course)).success;
 
 jest.mock("@ueu/ueu-canvas", () => ({ getCourseById: jest.fn() }));
 
