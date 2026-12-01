@@ -16,6 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Installed knip
 - Got rid of unused dependencies, exports, types, and files
+- Removed old kaltura migration files that were sitting unused since 2024.
 
 ## 3.3.1
 
