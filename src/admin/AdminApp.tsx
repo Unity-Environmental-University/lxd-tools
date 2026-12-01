@@ -140,16 +140,17 @@ export function AdminApp({course, allValidations}: IAdminAppProps) {
     }
 
 
-    function ResultsDisplay() {
+    // The three displays below are plain functions, not components. A component declared inside this one gets a
+    // new identity on every render, so React would remount it and reset the state of everything under it.
+    function renderResultsDisplay() {
         return <Row>
             <Col>
                 <Row>
-                    {coursesToRunOn.map(course => <ResultsDisplayRow
-                        course={course}
-                        key={course.id}
-                        parentCourse={parentCourseLut[course.id]}
-                        sections={sectionLut[course.id]}
-                    />)}
+                    {coursesToRunOn.map(course => renderResultsDisplayRow({
+                        course,
+                        parentCourse: parentCourseLut[course.id],
+                        sections: sectionLut[course.id],
+                    }))}
                 </Row>
                 <Row>
                     {validationResults
@@ -180,10 +181,10 @@ export function AdminApp({course, allValidations}: IAdminAppProps) {
         sections?: Course[] | null
     }
 
-    function ResultsDisplayRow({
+    function renderResultsDisplayRow({
         course, parentCourse, sections
     }: IResultsDisplayRowProps) {
-        return <Row>
+        return <Row key={course.id}>
             <ValidationResultsForCourse
                 key={course.id}
                 slim={false}
@@ -207,7 +208,7 @@ export function AdminApp({course, allValidations}: IAdminAppProps) {
         </Row>
     }
 
-    function FoundCoursesDisplay() {
+    function renderFoundCoursesDisplay() {
         return <>
             <button
                 onClick={() => setCoursesToRunOn(Array.from(new Set([...coursesToRunOn, ...foundCourses])))}
@@ -277,12 +278,12 @@ export function AdminApp({course, allValidations}: IAdminAppProps) {
                         <Row>
                             <Col>
                                 Results
-                                <ResultsDisplay/>
+                                {renderResultsDisplay()}
                             </Col>
                         </Row>
                     </Col>
                     <Col sm={3}>
-                        <FoundCoursesDisplay/>
+                        {renderFoundCoursesDisplay()}
                     </Col>
                 </Row>
             </Container>
