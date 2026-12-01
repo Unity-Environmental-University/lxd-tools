@@ -35,14 +35,14 @@
     "copy-webpack-plugin": "^14.0.0",
     "cross-env": "^10.0.0",
     "css-loader": "^7.1.5",
-    "eslint": "^9.39.1",
+    "eslint": "^10.16.0",
     "fast-check": "^4.10.3",
     "globals": "^15.11.0",
     "html-webpack-plugin": "^5.6.0",
     "identity-obj-proxy": "^3.0.0",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.3.0",
-    "jest-fetch-mock": "^3.0.3",
+    "jest-fetch-mock": "^4.2.0",
     "knip": "^6.48.0",
     "postcss-loader": "^8.1.1",
     "process": "^0.11.10",
@@ -54,7 +54,7 @@
     "ts-loader": "^9.5.1",
     "tsconfig-paths-webpack-plugin": "^4.1.0",
     "typescript": "^5.9.3",
-    "typescript-eslint": "8.73",
+    "typescript-eslint": "8.74",
     "typescript-plugin-css-modules": "^5.3.0",
     "webpack": "^5.90.3",
     "webpack-cli": "^5.1.4"
@@ -62,7 +62,10 @@
   "overrides": {
     "postcss": "^8.4.41",
     "minimatch": "^11.0.1",
-    "glob": "^14.0.2"
+    "glob": "^14.0.2",
+    "jest-environment-jsdom": {
+      "jsdom": "^27.4.0"
+    }
   },
   "scripts": {
     "build": "cross-env NODE_ENV=production webpack --config webpack.config.js",
