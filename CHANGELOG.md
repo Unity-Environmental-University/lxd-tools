@@ -12,11 +12,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- The Update Start Date panel no longer flickers or resets (losing a date you had picked) while validations run.
+
 ### Internal
 
 - Installed knip
 - Got rid of unused dependencies, exports, types, and files
 - Removed old kaltura migration files that were sitting unused since 2024.
+- Stopped the Admin results panels and the Blueprint publish interface from being remounted on every re-render. They were components declared inside other components, so React treated them as new each time and reset their state.
 
 ## 3.3.1
 
