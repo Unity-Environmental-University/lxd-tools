@@ -18,7 +18,10 @@ Canvas pages, with separate extension popup and search pages.
 - `src/publish/` handles Blueprint publishing, migrations, profile content, and
   course validations/fixes. Validation contracts and registration live under
   `src/publish/fixesAndUpdates/validations/`; follow the active registry rather
-  than assuming every validation file is enabled.
+  than assuming every validation file is enabled. `validations/index.ts` is the
+  active registry; `assignments/index.tsx` and `references/index.ts` are
+  intentionally empty registries, and `courseSpecific/index.ts` has its
+  validations switched off.
 - `src/reporting/` and `src/admin/` contain reporting and administrative UI.
 - State management is per feature (for example, `src/reporting/` has its own Redux
   store); follow the affected feature's existing pattern.
@@ -29,7 +32,8 @@ Canvas pages, with separate extension popup and search pages.
 
 ## Setup and builds
 
-Use npm and the committed `package-lock.json`; CI uses Node.js 24. Run `npm ci`
+Use npm and the committed `package-lock.json`; CI uses Node.js 24. The toolchain
+(ESLint 10, jsdom 27) needs Node.js 20.19+, 22.13+, or 24+. Run `npm ci`
 after switching to a branch with different dependencies. Do not change source
 to work around an outdated `node_modules` installation.
 
@@ -64,13 +68,34 @@ other, but each must be loaded as its own unpacked extension.
   checks, use `npm test -- --runInBand --runTestsByPath <test-file>`.
 - `npm run typecheck` runs TypeScript without emitting files.
 - `npm run lint` runs the flat ESLint configuration in `eslint.config.mjs`.
+- `npm run knip` runs Knip, which reports unused files, exports, and
+  dependencies. Its configuration is `knip.json`.
 - `npm run build` verifies the production bundles and manifest transforms.
 
-CI runs tests, lint, and type checking on pushes; the PR build workflow also
+`lint` and `typecheck` print a short "passed" message on success, so a clean run
+is unambiguous. `knip` prints nothing when it finds nothing.
+
+CI runs tests, lint, type checking, and Knip on pushes; the PR build workflow also
 builds and uploads an unsigned extension. Run checks appropriate to code changes
 and report actual failures, including existing failures, rather than claiming a
 successful build proves tests pass. Documentation-only changes need link/path
 review, not new implementation tests.
+
+When Knip reports something that is intentional, record that rather than
+deleting it. `knip.json` lists extra entry points under `entry` (including
+`src/index.ts`, which is kept deliberately even though nothing imports it, and the
+validation registries), files kept on purpose under `ignoreFiles`, and
+dependencies it cannot see being used under `ignoreDependencies` (for example,
+`assert`, which Knip reads as the Node built-in while webpack bundles the npm
+package of the same name). Note that setting
+`entry` replaces Knip's default entry patterns, so keep `src/index.ts` listed. An
+export kept on purpose is tagged `/** @lintignore */`. A leading underscore on a
+variable silences ESLint but does not make unused code intentional.
+
+Property-based tests (fast-check, such as `syncSyllabus.property.test.ts`) run
+100 cases per property by default. Set `FC_NUM_RUNS` for a deeper pass after
+changing the code they cover, for example
+`FC_NUM_RUNS=500 npm test -- --runInBand --runTestsByPath <test-file>`.
 
 Jest uses jsdom, ts-jest, aliases from `tsconfig.json`, shared fixtures under
 `src/__mocks__/`, and a browser API mock in `src/__mocks__/runtime.ts`.
@@ -102,7 +127,7 @@ Document user-facing changes under Unreleased in `CHANGELOG.md`.
 
 Use `.github/workflows/` as the authority for current automation:
 
-- `push-test.yaml`: tests, lint, and types on pushes.
+- `push-test.yaml`: tests, lint, types, and Knip on pushes.
 - `build-testing.yml`: PR/manual unsigned builds; artifacts come from
   `lxd-tools/dist` because Actions checks out the source into `lxd-tools/`
   and webpack writes to `dist/` inside it.
