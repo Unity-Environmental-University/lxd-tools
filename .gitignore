@@ -50,3 +50,4 @@ lxd-extension-install.zip
 lxd-extension-build/
 tsconfig.tsbuildinfo
 .zed/debug.json
+.zed/
