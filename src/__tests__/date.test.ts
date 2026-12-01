@@ -48,18 +48,3 @@ test('findDateRange handles mixed separators correctly', () => {
     expect(range?.end.month).toBe(5);
     expect(range?.end.day).toBe(30);
 });
-
-//TODO: This test is skipped because the locale 'fr-FR' is not supported in the current environment.
-test.skip('findDateRange works with different locales', () => {
-    const range = findDateRange('1 avril - 30 mai', 'fr-FR');
-    expect(range).toBeTruthy();
-    expect(range?.start.month).toBe(4);
-    expect(range?.start.day).toBe(1);
-    expect(range?.end.month).toBe(5);
-    expect(range?.end.day).toBe(30);
-});
-
-//TODO: This test is skipped because the locale 'es-ES' is not supported in the current environment.
-test.skip('findDateRange handles invalid locale gracefully', () => {
-    expect(() => findDateRange('April 1 - May 30', 'invalid-locale')).toThrow(Error);
-});
