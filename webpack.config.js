@@ -53,7 +53,9 @@ const postcssLoader = {
 };
 const cssRule = {
   test: /\.css$/, // Match regular CSS files
-  exclude: /\.module\.css$/, // Exclude CSS modules
+  // CSS modules are intentionally unsupported: no rule handles *.module.css, so importing one fails the build
+  // instead of being silently bundled as global CSS.
+  exclude: /\.module\.css$/,
   use: ["style-loader", "css-loader", postcssLoader],
 };
 
