@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - The Update Start Date panel no longer flickers or resets (losing a date you had picked) while validations run.
+- Fixed a false "Start date mismatch" error that appeared right after a successful start date change, until the page was refreshed. The panel was comparing against a stale copy of the syllabus. For the same reason, changing the start date after another syllabus change (such as Sync Syllabus) in the same window now builds on the current syllabus instead of the old one.
 
 ### Internal
 

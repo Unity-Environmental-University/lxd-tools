@@ -4,7 +4,12 @@ import "@testing-library/jest-dom";
 import { Temporal } from "temporal-polyfill";
 import { parseStartDateInput, UpdateStartDate } from "../UpdateStartDate";
 import { Course } from "@ueu/ueu-canvas/course/Course";
-import { getStartDateAssignments, getStartDateFromSyllabus } from "@ueu/ueu-canvas/course/changeStartDate";
+import {
+  getStartDateAssignments,
+  getStartDateFromSyllabus,
+  updatedDateSyllabusHtml,
+} from "@ueu/ueu-canvas/course/changeStartDate";
+import { updateAssignmentDueDates } from "@ueu/ueu-canvas/content/assignments";
 
 // Mock dependencies
 jest.mock("react-datepicker", () => (props: any) => (
@@ -178,5 +183,64 @@ describe("UpdateStartDate", () => {
     await pickDate("2024-07-08");
 
     expect(screen.getByText("Change Start Date")).toBeDisabled();
+  });
+
+  describe("after the start date is changed", () => {
+    const newStart = new Temporal.PlainDate(2024, 7, 8);
+    let canvas: { syllabusHtml: string; assignmentsStart: Temporal.PlainDate };
+
+    beforeEach(() => {
+      canvas = { syllabusHtml: "<p>OLD syllabus</p>", assignmentsStart: originalStart };
+      // Behave like the Course model: getSyllabus returns the current text and changeSyllabus replaces it
+      (course.getSyllabus as jest.Mock).mockImplementation(async () => canvas.syllabusHtml);
+      (course.changeSyllabus as jest.Mock).mockImplementation(async (html: string) => {
+        canvas.syllabusHtml = html;
+      });
+      (getStartDateAssignments as jest.Mock).mockImplementation(async () => canvas.assignmentsStart);
+      // The date the syllabus reports follows the syllabus text itself
+      (getStartDateFromSyllabus as jest.Mock).mockImplementation((html: string) =>
+        html.includes("NEW") ? newStart : originalStart
+      );
+      (updatedDateSyllabusHtml as jest.Mock).mockImplementation((html: string) => ({
+        html: html.includes("synced") ? "<p>synced NEW</p>" : "<p>NEW syllabus</p>",
+        changedText: [],
+      }));
+      (updateAssignmentDueDates as jest.Mock).mockImplementation(async () => {
+        canvas.assignmentsStart = newStart;
+        return [];
+      });
+    });
+
+    const changeStartDate = async () => {
+      await renderComponent();
+      return async () => {
+        await pickDate("2024-07-08");
+        await act(async () => fireEvent.click(screen.getByText("Change Start Date")));
+        await waitFor(() => expect(endLoading).toHaveBeenCalled());
+      };
+    };
+
+    test("does not report a mismatch right after a successful change", async () => {
+      const run = await changeStartDate();
+      await run();
+
+      expect(canvas.syllabusHtml).toBe("<p>NEW syllabus</p>");
+      expect(screen.queryByText(/Start date mismatch/)).not.toBeInTheDocument();
+      expect(screen.getByText("Change Start Date")).toBeInTheDocument();
+    });
+
+    test("builds the change from the current syllabus, not a copy loaded earlier", async () => {
+      const run = await changeStartDate();
+      // Something else (such as Sync Syllabus) changes the syllabus after this panel has loaded
+      canvas.syllabusHtml = "<p>synced syllabus</p>";
+      await run();
+
+      expect(updatedDateSyllabusHtml).toHaveBeenCalledWith(
+        "<p>synced syllabus</p>",
+        expect.anything(),
+        expect.anything()
+      );
+      expect(canvas.syllabusHtml).toBe("<p>synced NEW</p>");
+    });
   });
 });
