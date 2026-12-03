@@ -63,6 +63,13 @@ describe('exportSectionsInTerm', () => {
         expect(rows).toEqual(mockRows)
     })
 
+    it("Fetches the course with its term if the provided course has no term", async() => {
+        (getCourseData as jest.Mock).mockResolvedValue({...mockCourseData, term: mockTermData});
+        const rows = await exportSectionsInTerm({...mockCourseData, id: 5, term: undefined});
+        expect(getCourseData).toHaveBeenCalledWith(5, {queryParams: {include: ["term"]}});
+        expect(rows).toEqual(mockRows)
+    })
+
     it("Works if term is provided in various forms", async() => {
         expect(await exportSectionsInTerm({...mockCourseData, term: mockTermData})).toEqual(mockRows);
         expect(await exportSectionsInTerm({...mockCourseData, term: mockTermData}, 1)).toEqual(mockRows);

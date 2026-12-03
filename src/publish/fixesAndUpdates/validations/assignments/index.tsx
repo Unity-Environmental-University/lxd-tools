@@ -1,9 +1,4 @@
-
-import { Assignment } from "@ueu/ueu-canvas/content/assignments/Assignment";
-import { getRubric } from "@ueu/ueu-canvas/rubrics";
-import { IAssignmentsHaver } from "@ueu/ueu-canvas/course/courseTypes";
-import { CourseValidation } from "../types";
-import { MessageResult, testResult } from "../utils";
+// This is where assignment validations are exported to be run in the extension.
 
 type AssignmentWithRubricSettings = Assignment & {
 	rawData: Assignment["rawData"] & {

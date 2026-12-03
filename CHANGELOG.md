@@ -8,9 +8,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Resurfaced export across sections button for speed grader
+
 ### Changed
 
+- The Update Start Date panel no longer flickers or resets (losing a date you had picked) while validations run.
+- Fixed a false "Start date mismatch" error that appeared right after a successful start date change, until the page was refreshed. The panel was comparing against a stale copy of the syllabus. For the same reason, changing the start date after another syllabus change (such as Sync Syllabus) in the same window now builds on the current syllabus instead of the old one.
+
 ### Internal
+
+- Installed knip
+- Got rid of unused dependencies, exports, types, and files
+- Removed old kaltura migration files that were sitting unused since 2024.
+- Stopped the Admin results panels and the Blueprint publish interface from being remounted on every re-render. They were components declared inside other components, so React treated them as new each time and reset their state.
 
 ## 3.3.1
 

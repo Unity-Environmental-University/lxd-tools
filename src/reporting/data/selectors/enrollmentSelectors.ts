@@ -8,17 +8,19 @@ type RootReportingState = {
     enrollments: EnrollmentsState;
 }
 
-export const selectEnrollmentsById = ({enrollments}: RootReportingState) => enrollments.enrollmentsById;
-export const selectEnrollmentsByCourseId = ({enrollments}: RootReportingState) =>
+const selectEnrollmentsById = ({enrollments}: RootReportingState) => enrollments.enrollmentsById;
+const selectEnrollmentsByCourseId = ({enrollments}: RootReportingState) =>
     Object.values(enrollments.enrollmentsByCourseId);
-export const selectEnrollmentsByUserId = ({enrollments}: RootReportingState) =>
+const selectEnrollmentsByUserId = ({enrollments}: RootReportingState) =>
     enrollments.enrollmentsByUserId;
 
+/** @lintignore */
 export const getEnrollment = (id:number) => createSelector(
     [selectEnrollmentsById],
     (enrollmentsById) => enrollmentsById[id]
 );
 
+/** @lintignore */
 export const getEnrollmentByCourseId = generateGroupGetter<EnrollmentData>(
   selectEnrollmentsByCourseId,
   selectEnrollmentsById

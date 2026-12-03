@@ -42,7 +42,7 @@ export const FacultyRow = ({userId}: FacultyRowProps) => {
 type FacEnrollmentRowProps = {
     enrollment: EnrollmentData,
 }
-export const FacEnrollmentRow = ({enrollment}: FacEnrollmentRowProps) => {
+const FacEnrollmentRow = ({enrollment}: FacEnrollmentRowProps) => {
     const dispatch = useDispatch<AppDispatch>();
     const {course_id} = enrollment;
 

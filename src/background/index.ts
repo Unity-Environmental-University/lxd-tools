@@ -1,6 +1,6 @@
 // drawing from https://hackernoon.com/how-to-create-a-chrome-extension-with-react
 
-import { runtime, action, scripting, Runtime, tabs, storage } from "webextension-polyfill";
+import { runtime, scripting, Runtime, tabs, storage } from "webextension-polyfill";
 import { backgroundDownloadImage } from "../utils/image";
 import { OPEN_AI_API_KEY_KEY } from "../consts";
 
@@ -72,17 +72,8 @@ runtime.onInstalled.addListener(async () => {
   }
 });
 
-action.onClicked.addListener(async (tab) => {
-  const id = tab.id;
-  if (!id) {
-    return;
-  }
-});
-
 async function getActiveTab() {
   const windowTabs = await tabs.query({ lastFocusedWindow: true });
-  const _activeTabs = await tabs.query({ active: true });
-  const _activeLastWindow = await tabs.query({ active: true, lastFocusedWindow: true });
 
   const [tab] = windowTabs.filter((tab) => tab.active);
   return tab;

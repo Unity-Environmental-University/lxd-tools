@@ -1,7 +1,7 @@
 import {LoadStatus} from "@/reporting/data/loadStatus";
 import {createSlice, PayloadAction} from "@reduxjs/toolkit";
 
-export type AccountsSlice = {
+type AccountsSlice = {
     rootAccountId: number | undefined | null;
     accountId: number | undefined | null;
     status: LoadStatus;

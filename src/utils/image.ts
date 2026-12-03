@@ -41,7 +41,7 @@ export async function getCroppedSquareBlob(src: string, size: number): Promise<B
   });
 }
 
-export async function contentDownloadImage(src: string) {
+async function contentDownloadImage(src: string) {
   const base64 = await runtime.sendMessage({ downloadImage: src });
   return base64 as string;
 }
