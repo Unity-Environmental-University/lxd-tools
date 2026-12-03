@@ -36,4 +36,3 @@ export const persistor = persistStore(reportingStore);
 
 export type RootReportingState = ReturnType<typeof reducer>;
 export type AppDispatch = typeof reportingStore.dispatch;
-export type RootState = ReturnType<typeof reportingStore.getState>;

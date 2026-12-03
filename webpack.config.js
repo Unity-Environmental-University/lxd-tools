@@ -7,7 +7,6 @@ const CopyPlugin = require("copy-webpack-plugin");
 const webpack = require("webpack");
 const packageJson = require("./package.json");
 const { TsconfigPathsPlugin } = require("tsconfig-paths-webpack-plugin");
-const _dotenv = require("dotenv").config({ path: __dirname + "/.env" });
 const isDevelopment = process.env.NODE_ENV !== "production";
 const relativeOutputDir = process.env.BUILD_OUTPUT_DIR || "dist";
 const outputPath = path.resolve(__dirname, relativeOutputDir);
@@ -35,20 +34,12 @@ const entry = {
   "js/rubricOrganize": "./src/ui/rubricOrganize/rubricOrganize.ts",
 };
 
-const postcssLoader = {
-  loader: "postcss-loader",
-  options: {
-    postcssOptions: {
-      plugins: function () {
-        return [require("precss"), require("autoprefixer")];
-      },
-    },
-  },
-};
 const cssRule = {
   test: /\.css$/, // Match regular CSS files
-  exclude: /\.module\.css$/, // Exclude CSS modules
-  use: ["style-loader", "css-loader", postcssLoader],
+  // CSS modules are intentionally unsupported: no rule handles *.module.css, so importing one fails the build
+  // instead of being silently bundled as global CSS.
+  exclude: /\.module\.css$/,
+  use: ["style-loader", "css-loader"],
 };
 
 const mjsRule = {
@@ -76,16 +67,6 @@ const scssRule = {
   use: [
     "style-loader",
     "css-loader",
-    {
-      loader: "postcss-loader",
-      options: {
-        postcssOptions: {
-          plugins: function () {
-            return [require("precss"), require("autoprefixer")];
-          },
-        },
-      },
-    },
     {
       loader: "sass-loader",
       options: {

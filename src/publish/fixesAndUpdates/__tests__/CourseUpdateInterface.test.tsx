@@ -5,6 +5,7 @@ import {CourseUpdateInterface, CourseUpdateInterfaceProps} from "../CourseUpdate
 import {mockCourseData} from "@ueu/ueu-canvas/course/__mocks__/mockCourseData";
 import { Course } from "@ueu/ueu-canvas/course/Course"
 import {mockFailedValidation, mockValidation} from "../validations/__mocks__/mockValidation";
+import {UpdateStartDate} from "../UpdateStartDate";
 
 import {screen} from "@testing-library/react";
 const mockDev = new Course({...mockCourseData, name: 'DEV_TEST000', course_code: 'DEV_TEST000'});
@@ -89,4 +90,32 @@ it('shows the completion message again for a second run', async () => {
 
     fireEvent.click(runButton);
     await waitFor(() => expect(screen.getByText('Validations complete')).toBeInTheDocument());
+})
+
+it('does not remount the Update Start Date panel when validations run', async () => {
+    // Remounting would reset the panel's state and refetch its dates, which shows up as a flicker
+    const lifecycle = {mounts: 0, unmounts: 0};
+    (UpdateStartDate as jest.Mock).mockImplementation(() => {
+        React.useEffect(() => {
+            lifecycle.mounts++;
+            return () => {
+                lifecycle.unmounts++;
+            };
+        }, []);
+        return <div>startDate</div>;
+    });
+
+    renderComponent({course: mockDev, allValidations: []});
+
+    fireEvent.click(screen.getByText('DEV Content Changes/Fixes'));
+    fireEvent.click(await screen.findByRole('button', {name: 'Update Start Date'}));
+    await screen.findByText('startDate');
+    expect(lifecycle).toEqual({mounts: 1, unmounts: 0});
+
+    // Running validations changes several pieces of this component's state
+    fireEvent.click(screen.getByRole('button', {name: 'Run Validations'}));
+    await waitFor(() => expect(screen.getByText('Validations complete')).toBeInTheDocument());
+
+    expect(screen.getByText('startDate')).toBeInTheDocument();
+    expect(lifecycle).toEqual({mounts: 1, unmounts: 0});
 })

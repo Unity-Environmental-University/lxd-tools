@@ -35,6 +35,7 @@ dist/
 /src/.vs
 **/.vs
 /src/.vscode
+.zed
 .claude/
 *.pem
 .prettierignore
@@ -47,3 +48,4 @@ bun.lock.env
 lxd-extension-install/
 lxd-extension-install.zip
 lxd-extension-build/
+tsconfig.tsbuildinfo

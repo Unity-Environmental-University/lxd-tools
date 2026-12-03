@@ -66,7 +66,6 @@ export function UpdateStartDate({
   const [startDate, setStartDate] = useState<Temporal.PlainDate | null>();
   const [workingStartDate, setWorkingStartDate] = useState<Temporal.PlainDate | null>();
   const [modules, setModules] = useState<IModuleData[] | undefined>();
-  const [syllabusText, setSyllabusText] = useState<string | null>(null);
   const [_assignments, _setAssignments] = useState<IAssignmentData[] | undefined>();
   const [mismatchError, setMismatchError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -90,10 +89,9 @@ export function UpdateStartDate({
       setAssignmentsStartDate(_assignmentsStartDate);
 
       //Syllabus
-      const localSyllabusText = syllabusText ?? (await course.getSyllabus());
-      if (!syllabusText) {
-        setSyllabusText(localSyllabusText);
-      }
+      // Always read it from the course, which keeps it current. A copy kept in this component's state went stale
+      // as soon as the syllabus was changed (by this panel, or by something else such as Sync Syllabus).
+      const localSyllabusText = await course.getSyllabus();
 
       const _syllabusStartDate = getStartDateFromSyllabus(localSyllabusText);
       console.log("Syllabus Start Date", _syllabusStartDate.toLocaleString());
@@ -159,13 +157,12 @@ export function UpdateStartDate({
 
     try {
       if (!workingStartDate) throw new StartDateNotSetError();
-      // I've changed this from syllabusText to _syllabusText because syllabusText exists at the top level.
-      const _syllabusText = syllabusText ?? (await course.getSyllabus());
+      const currentSyllabus = await course.getSyllabus();
       if (!startDate) throw new StartDateNotSetError();
       // Check that the syllabus can take the new date before anything else is changed (this only builds the new
       // HTML, it saves nothing). Otherwise a syllabus it can't update, such as one with an unrecognized term name,
       // would fail at the end, after the modules, assignments and announcements had already moved.
-      if (_syllabusText) updatedDateSyllabusHtml(_syllabusText, workingStartDate, isGradCourse(course));
+      if (currentSyllabus) updatedDateSyllabusHtml(currentSyllabus, workingStartDate, isGradCourse(course));
       const modules = await renderAsyncGen(moduleGenerator(course.id));
       await changeModuleLockDate(course.id, modules[0], workingStartDate);
 
@@ -192,11 +189,11 @@ export function UpdateStartDate({
         affectedItems.push(ContentAffectedRow(discussion));
       }
 
-      if (!_syllabusText) {
+      if (!currentSyllabus) {
         alert("There was an issue finding the start date in the syllabus.");
         throw new MalformedSyllabusError();
       }
-      const syllabusChanges = await updateSyllabus(_syllabusText, workingStartDate, course, startDate);
+      const syllabusChanges = await updateSyllabus(currentSyllabus, workingStartDate, course, startDate);
       if (syllabusChanges) affectedItems = affectedItems.concat(syllabusChanges);
 
       setAffectedItems?.(affectedItems);
@@ -389,23 +386,8 @@ async function updateAssignmentDates(courseId: number, startDate: PlainDate, wor
   return updatedAssignments.map((assignment, i) => ({ assignment, newDueAt: newDueDates[i] }));
 }
 
-export function SyllabusAffectedItemsRows(courseId: number, results: { html: string; changedText: string[] }) {
-  return results.changedText.map((changedText) => (
-    <>
-      <div className={"col-sm-6"}>
-        <strong>Change:</strong>
-        {changedText}
-      </div>
-      <div className={"col-sm-6"}>
-        <a href={`/api/v1/courses/${courseId}/assignments/syllabus`} target={"_blank"}>
-          Syllabus
-        </a>
-      </div>
-    </>
-  ));
-}
 
-export function ContentAffectedRow(item: BaseContentItem, dueAt?: Date | null) {
+function ContentAffectedRow(item: BaseContentItem, dueAt?: Date | null) {
   const displayDate = dueAt !== undefined ? dueAt : item.dueAt;
   return (
     <>

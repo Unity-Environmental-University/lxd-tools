@@ -8,8 +8,8 @@ type RootStateCourse = {
     courses: CoursesState;
 }
 
-export const selectCoursesById = (state: RootStateCourse) => state.courses.coursesById;
-export const selectCoursesStatusById = (state: RootStateCourse) => state.courses.courseStatus;
+const selectCoursesById = (state: RootStateCourse) => state.courses.coursesById;
+const selectCoursesStatusById = (state: RootStateCourse) => state.courses.courseStatus;
 export const selectCourses = createSelector(
     [selectCoursesById],
     (coursesById) => Object.values(coursesById)
@@ -44,7 +44,8 @@ export const selectCourseLoadingStatus = (id:number) => {
     return courseStatusSelectorsCache.get(id)!;
 }
 
-export const selectCourseIdsByTermId = ({courses}: { courses: CoursesState }) => courses.courseIdsByTermId;
+const selectCourseIdsByTermId = ({courses}: { courses: CoursesState }) => courses.courseIdsByTermId;
+/** @lintignore */
 export const selectCoursesByTermIds = (termIds: number[]) =>
     createSelector(
         [selectCourseIdsByTermId, selectCoursesById],

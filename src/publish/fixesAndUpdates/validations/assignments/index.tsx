@@ -1,4 +1,3 @@
-
 import { Assignment } from "@ueu/ueu-canvas/content/assignments/Assignment";
 import { getRubric } from "@ueu/ueu-canvas/rubrics";
 import { IAssignmentsHaver } from "@ueu/ueu-canvas/course/courseTypes";
