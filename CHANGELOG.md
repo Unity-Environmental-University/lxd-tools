@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - Resurfaced export across sections button for speed grader
+- New `CE "How do I earn it" pages` validation for career institute courses. It finds "How do I earn it" pages that link to the DE badges page or say "DE", and the fix points the link to the CE badges page and changes "DE" to "CE" in the page text.
 
 ### Changed
 
