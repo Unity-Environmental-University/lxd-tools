@@ -7,6 +7,7 @@ import { courseOverviewLanguageTest } from "@publish/fixesAndUpdates/validations
 import { homepageButtonsTest } from "./homepageButtonsTest";
 import { courseEvalTest } from "./courseEvalTest";
 import { ceBadgingPageTest } from "./ceBadgingPageTest";
+import { toToTypoTest } from "./toToTypoTest";
 
 export default [
 	courseOverviewLanguageTest,
@@ -14,4 +15,5 @@ export default [
 	homepageButtonsTest,
 	courseEvalTest,
 	ceBadgingPageTest,
+	toToTypoTest,
 ]
