@@ -28,6 +28,8 @@ The code was getting a lot of unused variable warnings that were false flags as 
 
 ### Link checking
 
+For a proposed check in the Make BP workflow and the results of a local Canvas copy rehearsal, see [Reviewing links after a DEV course is copied to a blueprint](DEV_BP_COPY_REVIEW.md).
+
 **Find a link in Canvas HTML**
 
 Parse the syllabus or discussion body with [`parseHtmlInert`](../src/utils/html.ts).
