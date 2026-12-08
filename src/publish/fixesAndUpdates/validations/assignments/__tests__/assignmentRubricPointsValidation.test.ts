@@ -6,7 +6,7 @@ import { getRubric } from "@ueu/ueu-canvas/rubrics";
 import {
 	assignmentRubricPointsValidation,
 	findAssignmentPointsMismatches,
-} from "./index";
+} from "../assignmentRubricPointsValidation";
 
 const mockGetRubric = getRubric as jest.Mock;
 
