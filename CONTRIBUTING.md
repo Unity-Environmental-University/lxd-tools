@@ -63,7 +63,7 @@ Note: These dependencies are also defined in the package.json of lxd-tools.
 
 #### 4. Finalizing Your Changes
 
-- Features that have passed testing and are ready to go into the extension can be pushed to the current release branch.
+- Features that have passed testing and are ready to go into the extension can be submitted via PR to the release branch.
 - Features that still need work may be best placed in their own feature branch.
 
 ## Publishing the Extension
