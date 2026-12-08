@@ -46,6 +46,8 @@ Note: These dependencies are also defined in the package.json of lxd-tools.
 
 3. After you made changes, please document them in the Unreleased section of the [change log](./CHANGELOG.md)
 
+4. If you're adding a course validation, put it in its own file in the matching folder under `src/publish/fixesAndUpdates/validations/`, tests in that folder's `__tests__/`, and register it in the folder's `index` file. Don't define validations inside an `index` file. See "Validation layout" in [AGENTS.md](AGENTS.md).
+
 #### 3. Testing Your Changes
 
 1. Once the local build is working and you're in a non-main branch, you can make changes to the code and test them in the browser. `npm run build` will output a dist folder that you can load into the browser. `npm run watch` does the same, but rebuilds every time you make a change in the code. `npm run build:dev` and `npm run watch:dev` do the same thing but output to lxd-extension-build and have -local on the version number and (Local) in the title, which makes it a bit easier to know which is which if you load it alongside the production extension.
