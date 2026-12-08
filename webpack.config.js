@@ -13,7 +13,7 @@ const relativeOutputDir = process.env.BUILD_OUTPUT_DIR || "dist";
 const outputPath = path.resolve(__dirname, relativeOutputDir);
 const BASE_URL = "https://cdn-lxd-extension-delivery.unity.edu";
 const isLocalBuild =
-  outputPath === path.resolve(__dirname, "lxd-extension-build");
+  outputPath === path.resolve(__dirname, "dist-dev");
 const addonId = isLocalBuild
   ? "lxd-extension-local@unity.edu"
   : "lxd-extension@unity.edu";

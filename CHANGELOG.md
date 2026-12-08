@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - Resurfaced export across sections button for speed grader
+- Validation comparing assignment points to rubric point value
 
 ### Changed
 
@@ -21,6 +22,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Got rid of unused dependencies, exports, types, and files
 - Removed old kaltura migration files that were sitting unused since 2024.
 - Stopped the Admin results panels and the Blueprint publish interface from being remounted on every re-render. They were components declared inside other components, so React treated them as new each time and reset their state.
+- Renamed the local development build folder from `lxd-extension-build/` to `dist-dev/`. `npm run build:dev` and `npm run watch:dev` now write there, still with the separate local extension identity. If you loaded the old folder as an unpacked extension, load `dist-dev/` instead.
 
 ## 3.3.1
 
