@@ -41,6 +41,74 @@ const entry = {
   "js/rubricOrganize": "./src/ui/rubricOrganize/rubricOrganize.ts",
 };
 
+// Entries that the manifest injects as content scripts. Only these share vendor chunks: "js/content" is injected
+// by the background script by file name, and popup/search are HTML pages, so none of them can pick up extra files.
+const contentScriptEntries = new Set(
+  manifestSource.content_scripts.flatMap((script) =>
+    script.js.map((file) => file.replace(/\.js$/, "")),
+  ),
+);
+
+// Libraries that several content scripts all bundle. Each becomes one file that those scripts load, instead of
+// every script carrying its own copy. A package is only pulled out if at least two content scripts use it.
+const sharedVendorGroup = (name, packages) => ({
+  name: `js/shared/${name}`,
+  test: new RegExp(`[\\\\/]node_modules[\\\\/](${packages.join("|")})[\\\\/]`),
+  chunks: (chunk) => contentScriptEntries.has(chunk.name),
+  minChunks: 2,
+  enforce: true,
+  priority: 10,
+});
+
+/**
+ * Rewrites the content_scripts in the generated manifest so that each script is preceded by the shared chunks
+ * webpack split out of it. manifest.source.json keeps listing only the entry files.
+ */
+class ContentScriptChunksPlugin {
+  apply(compiler) {
+    compiler.hooks.thisCompilation.tap("ContentScriptChunksPlugin", (compilation) => {
+      compilation.hooks.processAssets.tap(
+        {
+          name: "ContentScriptChunksPlugin",
+          stage: webpack.Compilation.PROCESS_ASSETS_STAGE_REPORT,
+        },
+        () => {
+          const asset = compilation.getAsset("manifest.json");
+          if (!asset) return;
+          const manifest = JSON.parse(asset.source.source().toString());
+          const sharedFiles = new Set();
+
+          for (const script of manifest.content_scripts ?? []) {
+            const files = [];
+            for (const file of script.js) {
+              const entrypoint = compilation.entrypoints.get(file.replace(/\.js$/, ""));
+              const entryFiles = entrypoint
+                ? entrypoint.chunks.flatMap((chunk) => [...chunk.files]).filter((f) => f.endsWith(".js"))
+                : [file];
+              for (const f of entryFiles) {
+                if (f !== file) sharedFiles.add(f);
+                if (!files.includes(f)) files.push(f);
+              }
+            }
+            script.js = files;
+          }
+
+          for (const group of manifest.web_accessible_resources ?? []) {
+            for (const f of sharedFiles) {
+              if (!group.resources.includes(`${f}.map`)) group.resources.push(`${f}.map`);
+            }
+          }
+
+          compilation.updateAsset(
+            "manifest.json",
+            new webpack.sources.RawSource(JSON.stringify(manifest, null, 2)),
+          );
+        },
+      );
+    });
+  }
+}
+
 const cssRule = {
   test: /\.css$/, // Match regular CSS files
   // CSS modules are intentionally unsupported: no rule handles *.module.css, so importing one fails the build
@@ -188,6 +256,7 @@ const createPlugins = () => [
         break;
     }
   }),
+  new ContentScriptChunksPlugin(),
   ...getHtmlPlugins(["popup", "search"]),
 ];
 
@@ -198,6 +267,17 @@ module.exports = {
   },
   optimization: {
     minimize: !isDevelopment,
+    splitChunks: {
+      // Turn off webpack's default groups so nothing outside the groups below is split.
+      cacheGroups: {
+        defaultVendors: false,
+        default: false,
+        reactVendor: sharedVendorGroup("react", ["react", "react-dom", "scheduler"]),
+        canvasVendor: sharedVendorGroup("ueu-canvas", ["@ueu[\\\\/]ueu-canvas"]),
+        datepickerVendor: sharedVendorGroup("datepicker", ["react-datepicker", "date-fns", "@floating-ui[\\\\/][a-z-]+", "tabbable"]),
+        polyfillVendor: sharedVendorGroup("polyfills", ["temporal-polyfill", "webextension-polyfill"]),
+      },
+    },
   },
   cache: {
     type: "filesystem",
@@ -210,6 +290,8 @@ module.exports = {
   resolve: {
     extensions: [".tsx", ".ts", ".js", ".mjs"],
     alias: {
+      // Tiny replacement for the npm `assert` polyfill; see the file for why.
+      assert: path.resolve(__dirname, "src/shims/assert.ts"),
       config: path.resolve(__dirname, process.env.NODE_ENV || "development"),
       "@ueu/ueu-canvas": path.resolve(
         __dirname,
