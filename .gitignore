@@ -48,5 +48,6 @@ bun.lock.env
 lxd-extension-install/
 lxd-extension-install.zip
 lxd-extension-build/
+dist-dev/
 tsconfig.tsbuildinfo
 .zed/

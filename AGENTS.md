@@ -56,14 +56,14 @@ to work around an outdated `node_modules` installation.
 | Command | Behavior |
 | --- | --- |
 | `npm run build` | Production build, minification and TypeScript checking; writes to `dist/` inside the repository. |
-| `npm run build:dev` | Development build in `lxd-extension-build/` inside the repository, with a separate local extension identity. |
+| `npm run build:dev` | Development build in `dist-dev/` inside the repository, with a separate local extension identity. |
 | `npm run watch` | Development watcher writing to `dist/`; retains the normal extension identity. |
-| `npm run watch:dev` | Development watcher writing to `lxd-extension-build/`, using the separate local identity. |
+| `npm run watch:dev` | Development watcher writing to `dist-dev/`, using the separate local identity. |
 
 Output paths resolve against the repository directory, not the shell working directory.
 Both output folders are git-ignored and excluded from ESLint in `eslint.config.mjs`.
 `BUILD_OUTPUT_DIR` can override the output path, but the separate local identity is
-selected only for the exact `lxd-extension-build/` override used by the dev scripts.
+selected only for the exact `dist-dev/` override used by the dev scripts.
 Development builds transpile without type checking; run `npm run typecheck`
 separately. Generated artifacts are ignored; edit sources, not bundles. Version
 values in the generated manifest and update manifests come from `package.json`.
@@ -139,7 +139,13 @@ content scripts, and service-worker contexts distinct.
 
 Work on a feature/fix branch, preferably in a separate worktree when the main
 checkout needs to stay unchanged. Preserve unrelated user files and changes.
-Document user-facing changes under Unreleased in `CHANGELOG.md`.
+Record changes in the `[Unreleased]` section of `CHANGELOG.md`. A `release/x.y.z`
+branch holds the work done after `vx.y.z` shipped, up to the next release, so
+everything you change on it belongs under `[Unreleased]`, not in a version
+section that has already been released. Past version sections are history; leave
+them alone. User-facing changes go under Added/Changed/Fixed, and build, tooling,
+and cleanup work goes under Internal. Write entries in plain, friendly language
+that says what changed for the reader.
 
 Use `.github/workflows/` as the authority for current automation:
 
