@@ -6,15 +6,22 @@ const HTMLPlugin = require("html-webpack-plugin");
 const CopyPlugin = require("copy-webpack-plugin");
 const webpack = require("webpack");
 const packageJson = require("./package.json");
+const manifestSource = require("./manifest.source.json");
 const { TsconfigPathsPlugin } = require("tsconfig-paths-webpack-plugin");
 const isDevelopment = process.env.NODE_ENV !== "production";
 const relativeOutputDir = process.env.BUILD_OUTPUT_DIR || "dist";
 const outputPath = path.resolve(__dirname, relativeOutputDir);
 const BASE_URL = "https://cdn-lxd-extension-delivery.unity.edu";
-const isLocalBuild = outputPath === path.resolve(__dirname, "lxd-extension-build");
+const isLocalBuild =
+  outputPath === path.resolve(__dirname, "lxd-extension-build");
 const addonId = isLocalBuild
   ? "lxd-extension-local@unity.edu"
   : "lxd-extension@unity.edu";
+
+// Single source of truth for the displayed extension name (manifest + page titles).
+const extensionName = isLocalBuild
+  ? `${manifestSource.name} (Local)`
+  : manifestSource.name;
 
 const entry = {
   popup: "./src/popup",
@@ -34,12 +41,20 @@ const entry = {
   "js/rubricOrganize": "./src/ui/rubricOrganize/rubricOrganize.ts",
 };
 
+const postcssLoader = {
+  loader: "postcss-loader",
+  options: {
+    postcssOptions: {
+      plugins: function () {
+        return [require("autoprefixer")];
+      },
+    },
+  },
+};
 const cssRule = {
   test: /\.css$/, // Match regular CSS files
-  // CSS modules are intentionally unsupported: no rule handles *.module.css, so importing one fails the build
-  // instead of being silently bundled as global CSS.
-  exclude: /\.module\.css$/,
-  use: ["style-loader", "css-loader"],
+  exclude: /\.module\.css$/, // Exclude CSS modules
+  use: ["style-loader", "css-loader", postcssLoader],
 };
 
 const mjsRule = {
@@ -68,6 +83,16 @@ const scssRule = {
     "style-loader",
     "css-loader",
     {
+      loader: "postcss-loader",
+      options: {
+        postcssOptions: {
+          plugins: function () {
+            return [require("autoprefixer")];
+          },
+        },
+      },
+    },
+    {
       loader: "sass-loader",
       options: {
         api: "modern",
@@ -89,7 +114,7 @@ function getHtmlPlugins(chunks) {
   return chunks.map(
     (chunk) =>
       new HTMLPlugin({
-        title: "React extension",
+        title: extensionName,
         filename: `${chunk}.html`,
         chunks: [chunk],
       }),
@@ -106,7 +131,7 @@ const transformManifest = (content) => {
     // Keep the unpacked development build separate from the published
     // extension in Chrome and Firefox without changing production identity.
     delete manifest.key;
-    manifest.name = `${manifest.name} (Local)`;
+    manifest.name = extensionName;
     manifest.version_name = `${packageJson.version}-local`;
     manifest.browser_specific_settings.gecko.id = addonId;
     delete manifest.browser_specific_settings.gecko.update_url;
@@ -218,5 +243,6 @@ module.exports = {
     path: outputPath,
     filename: "[name].js",
     chunkFilename: "[name].js",
+    devtoolNamespace: extensionName,
   },
 };
