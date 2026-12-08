@@ -12,7 +12,8 @@
   "ignoreFiles": [
     "src/publish/fixesAndUpdates/validations/courseContent/badContentReplaceFuncs.ts",
     "src/publish/fixesAndUpdates/dontUseThis.ts",
-    "src/publish/fixesAndUpdates/validations/courseSpecific/biol103Overwrite.ts"
+    "src/publish/fixesAndUpdates/validations/courseSpecific/biol103Overwrite.ts",
+    "src/shims/assert.ts"
   ],
   "ignoreBinaries": [
     "web-ext",
