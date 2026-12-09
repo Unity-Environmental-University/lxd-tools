@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - Resurfaced export across sections button for speed grader
+- New `"to to" typo` validation. It finds "How do I earn it" pages with the doubled word "to to", and the fix removes the extra "to".
 - Validation comparing assignment points to rubric point value
 
 ### Changed
