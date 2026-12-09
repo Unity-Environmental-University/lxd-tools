@@ -4,48 +4,47 @@
 /node_modules
 /.pnp
 .pnp.js
+bun.lock
 
 # testing
 /coverage
 
-# production
+# build output
 /build
+dist/
+dist-dev/
+# Old dev build folder (renamed to dist-dev/); kept so leftovers in local
+# checkouts are never committed by accident.
+lxd-extension-build/
+lxd-extension-install/
+lxd-extension-install.zip
+tsconfig.tsbuildinfo
 
 # Chrome extension signing key
 *.pem
 
-# misc
-.DS_Store
+# environment files
 .env
 .env.local
+.env.dev
+.env.prod
 .env.development.local
 .env.test.local
 .env.production.local
 
+# logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-.idea/.gitignore
+
+# editor / tool files
+.DS_Store
 .idea/
-dist/
-.env.dev
-.env.prod
-/.vs
-/src/.vs/VSWorkspaceState.json
-/src/.vs
-**/.vs
+.vs
+.vscode/settings.json
 /src/.vscode
-.zed
+.zed/
 .claude/
-*.pem
+.edge/
 .prettierignore
 .prettierrc
-.vscode/settings.json
-bun.lock.env
-.env.local
-.env
-.edge/
-lxd-extension-install/
-lxd-extension-install.zip
-lxd-extension-build/
-tsconfig.tsbuildinfo

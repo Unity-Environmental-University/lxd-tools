@@ -5,7 +5,7 @@ This is the developer guide for the LXD extension. To install and use the extens
 Production builds (`npm run build`) are written to `dist/` inside this repository.
 Load that folder as an unpacked extension, then reload the extension and refresh
 Canvas tabs after rebuilding. `npm run build:dev` and `npm run watch:dev` use
-repo-local `lxd-extension-build/` with a separate local extension identity.
+repo-local `dist-dev/` with a separate local extension identity.
 Older builds used `../dist/`; check the loaded directory if an old version persists.
 
 Current automated release behavior is documented in [docs/BUILD_PROCESS.md](docs/BUILD_PROCESS.md).
@@ -46,9 +46,11 @@ Note: These dependencies are also defined in the package.json of lxd-tools.
 
 3. After you made changes, please document them in the Unreleased section of the [change log](./CHANGELOG.md)
 
+4. If you're adding a course validation, put it in its own file in the matching folder under `src/publish/fixesAndUpdates/validations/`, tests in that folder's `__tests__/`, and register it in the folder's `index` file. Don't define validations inside an `index` file. See "Validation layout" in [AGENTS.md](AGENTS.md).
+
 #### 3. Testing Your Changes
 
-1. Once the local build is working and you're in a non-main branch, you can make changes to the code and test them in the browser. `npm run build` will output a dist folder that you can load into the browser. `npm run watch` does the same, but rebuilds every time you make a change in the code. `npm run build:dev` and `npm run watch:dev` do the same thing but output to lxd-extension-build and have -local on the version number and (Local) in the title, which makes it a bit easier to know which is which if you load it alongside the production extension.
+1. Once the local build is working and you're in a non-main branch, you can make changes to the code and test them in the browser. `npm run build` will output a dist folder that you can load into the browser. `npm run watch` does the same, but rebuilds every time you make a change in the code. `npm run build:dev` and `npm run watch:dev` do the same thing but output to dist-dev and have -local on the version number and (Local) in the title, which makes it a bit easier to know which is which if you load it alongside the production extension.
 
 2. Jest is the testing suite used for unit testing. Any time you change code, you should run the tests to make sure they still pass. Tests can be run with the command `npm test`.
 
@@ -61,7 +63,7 @@ Note: These dependencies are also defined in the package.json of lxd-tools.
 
 #### 4. Finalizing Your Changes
 
-- Features that have passed testing and are ready to go into the extension can be pushed to the current release branch.
+- Features that have passed testing and are ready to go into the extension can be submitted via PR to the release branch.
 - Features that still need work may be best placed in their own feature branch.
 
 ## Publishing the Extension
