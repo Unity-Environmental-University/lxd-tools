@@ -2,7 +2,7 @@ import React, { FormEvent, useReducer, useState } from "react";
 import { ICourseData } from "@ueu/ueu-canvas/courseTypes";
 import { useEffectAsync } from "@/ui/utils";
 import { genBlueprintDataForCode } from "@ueu/ueu-canvas/course/blueprint";
-import assert from "assert";
+import {assert} from "@ueu/ueu-canvas";
 import openThisContentInTarget from "@ueu/ueu-canvas/content/openThisContentInTarget";
 import { Button, Col, Row } from "react-bootstrap";
 import Modal from "@/ui/widgets/Modal";

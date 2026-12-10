@@ -248,14 +248,6 @@ const createPlugins = () => [
       { from: "./img/*", to: "img/[name][ext]" },
     ],
   }),
-  new webpack.NormalModuleReplacementPlugin(/node:/, (resource) => {
-    const mod = resource.request.replace(/^node:/, "");
-    switch (mod) {
-      case "assert":
-        resource.request = "assert";
-        break;
-    }
-  }),
   new ContentScriptChunksPlugin(),
   ...getHtmlPlugins(["popup", "search"]),
 ];
@@ -290,8 +282,6 @@ module.exports = {
   resolve: {
     extensions: [".tsx", ".ts", ".js", ".mjs"],
     alias: {
-      // Tiny replacement for the npm `assert` polyfill; see the file for why.
-      assert: path.resolve(__dirname, "src/shims/assert.ts"),
       config: path.resolve(__dirname, process.env.NODE_ENV || "development"),
       "@ueu/ueu-canvas": path.resolve(
         __dirname,

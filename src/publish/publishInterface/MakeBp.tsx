@@ -18,7 +18,7 @@ import {
   cacheCourseMigrations,
 } from "@ueu/ueu-canvas/course/migration/migrationCache";
 import { DevToBpMigrationBar } from "./DevToBpMigrationBar";
-import assert from "assert";
+import {assert} from "@ueu/ueu-canvas";
 import { SectionData } from "@ueu/ueu-canvas/courseTypes";
 import dateFromTermName from "@ueu/ueu-canvas/term/dateFromTermName";
 import { Temporal } from "temporal-polyfill";

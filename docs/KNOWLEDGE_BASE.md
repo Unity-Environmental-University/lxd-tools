@@ -37,7 +37,7 @@ When Knip reports something, there are four outcomes:
 - **Dead code:** delete it. If an export is only used inside its own file, remove the `export` instead.
 - **Intentional leftovers:** keep them, and record that. Tag an export with `/** @lintignore */`. Add a whole file to `ignoreFiles` if it is kept on purpose (for example, a validation that is switched off for now). Both are configured in `knip.json`.
 - **A real entry point Knip can't see:** add it under `entry`. Setting `entry` **replaces** Knip's defaults, so `src/index.ts` is listed explicitly; keep it there.
-- **A dependency that looks unused but isn't:** check how it is used before removing it. Webpack config, Jest config and type packages are common causes. `assert` is in `ignoreDependencies` because the code imports `assert`, which Knip reads as the Node built-in, while webpack bundles the npm package of the same name.
+- **A dependency that looks unused but isn't:** check how it is used before removing it. Webpack config, Jest config and type packages are common causes.
 
 A useful extra check is `npx knip --production`. It ignores tests, so it also lists exports that only tests use. Those are usually exported just so tests can reach them, but some are code with no production caller at all.
 
