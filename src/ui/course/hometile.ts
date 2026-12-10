@@ -2,9 +2,8 @@ import { IModuleData, IModuleItemData } from "@ueu/ueu-canvas/canvasDataDefs";
 import { getBannerImage } from "@ueu/ueu-canvas/content/BaseContentItem";
 import { uploadFile } from "@ueu/ueu-canvas/files";
 import { Course } from "@ueu/ueu-canvas/course/Course";
-import assert from "assert";
 import { getResizedBlob } from "@/utils/image";
-import { getCourseById, fetchJson, IPageData, Page } from "@ueu/ueu-canvas";
+import { getCourseById, fetchJson, IPageData, Page, assert } from "@ueu/ueu-canvas";
 
 const HOMETILE_WIDTH = 500;
 

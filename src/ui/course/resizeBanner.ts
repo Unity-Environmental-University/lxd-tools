@@ -1,6 +1,6 @@
 import { SAFE_MAX_BANNER_WIDTH } from "@/publish/consts";
 import { getResizedBlob } from "@/utils/image";
-import assert from "assert";
+import {assert} from "@ueu/ueu-canvas";
 import { uploadFile, IFile } from "@ueu/ueu-canvas/files";
 import { BaseContentItem, getBannerImage } from "@ueu/ueu-canvas/content/BaseContentItem";
 import { fetchJson } from "@ueu/ueu-canvas/fetch/fetchJson";

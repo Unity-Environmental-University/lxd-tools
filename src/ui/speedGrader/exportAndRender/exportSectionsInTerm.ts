@@ -1,5 +1,5 @@
 import { ITermData, Term } from "@ueu/ueu-canvas/term/Term";
-import assert from "assert";
+import {assert} from "@ueu/ueu-canvas";
 import { getRowsForSections } from "@/ui/speedGrader/getData/getRowsForSections";
 import { saveDataGenFunc } from "@/ui/speedGrader/saveDataGenFunc";
 import { sectionDataGenerator } from "@ueu/ueu-canvas/course/blueprint";
