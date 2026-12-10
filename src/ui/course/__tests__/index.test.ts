@@ -15,7 +15,7 @@ import {
     addOpenAllLinksButton,
     addSectionsButton
 } from "../addButtons"
-import assert from "assert";
+import {assert} from "@ueu/ueu-canvas";
 import {Course} from "@ueu/ueu-canvas/course/Course";
 
 

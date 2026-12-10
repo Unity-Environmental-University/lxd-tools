@@ -1,4 +1,4 @@
-import assert from "assert";
+import {assert} from "@ueu/ueu-canvas";
 
 
 import {getNeverLockedPageIds, lockBlueprintChunked, unlockNeverLockedPages} from "@/publish/publishInterface/lockBlueprintChunked";

@@ -30,7 +30,7 @@ import { createNewCourse } from "@ueu/ueu-canvas/course";
 import * as cacheMigrationApi from "@ueu/ueu-canvas/course/migration/migrationCache";
 import { cacheCourseMigrations, loadCachedCourseMigrations } from "@ueu/ueu-canvas/course/migration/migrationCache";
 import { range } from "@ueu/ueu-canvas/canvasUtils";
-import assert from "assert";
+import {assert} from "@ueu/ueu-canvas";
 import { Temporal } from "temporal-polyfill";
 import { mockAsyncGen } from "@/__mocks__/utils";
 import { SectionData } from "@ueu/ueu-canvas/courseTypes";

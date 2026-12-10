@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useEffectAsync } from "@/ui/utils";
 import { errorMessageResult, ValidationResult } from "./validations/utils";
-import assert from "assert";
+import {assert} from "@ueu/ueu-canvas";
 import { Row } from "react-bootstrap";
 import { Course } from "@ueu/ueu-canvas/course/Course";
 

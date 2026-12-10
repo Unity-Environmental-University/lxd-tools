@@ -7,7 +7,6 @@ import {
     IQuizzesHaver,
     ISyllabusHaver
 } from "@ueu/ueu-canvas/course/courseTypes";
-import assert from "assert";
 import {
     mockAssignmentData,
     mockDiscussionData,
@@ -17,7 +16,7 @@ import {
 import {ILatePolicyUpdate} from "@ueu/ueu-canvas/canvasDataDefs";
 import mockLatePolicy from "@ueu/ueu-canvas/course/__mocks__/mockLatePolicy";
 
-import {BaseContentItem} from "@ueu/ueu-canvas";
+import {BaseContentItem, assert} from "@ueu/ueu-canvas";
 import {Quiz} from "@ueu/ueu-canvas/content/quizzes/Quiz";
 import {Page} from "@ueu/ueu-canvas/content/pages/Page";
 import {Discussion} from "@ueu/ueu-canvas/content/discussions/Discussion";

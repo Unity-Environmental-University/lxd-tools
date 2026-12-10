@@ -4,13 +4,12 @@ import { IEnrollmentData } from "@ueu/ueu-canvas/canvasDataDefs";
 import { AssignmentsCollection } from "@/ui/speedGrader/AssignmentsCollection";
 import { ITermData } from "@ueu/ueu-canvas/term/Term";
 import { getModuleInfo } from "@/ui/speedGrader/modules";
-import assert from "assert";
 
 import { csvEncode } from "@/ui/speedGrader/exportAndRender/csvRowsForCourse";
 
 import { IAssignmentData, IAssignmentSubmission } from "@ueu/ueu-canvas/content/types";
 
-import { IRubricCriterionData, RubricAssessment } from "@ueu/ueu-canvas";
+import { IRubricCriterionData, RubricAssessment, assert } from "@ueu/ueu-canvas";
 
 type LookUpTable<T> = Record<string, T>;
 

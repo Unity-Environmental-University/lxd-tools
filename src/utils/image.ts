@@ -1,5 +1,5 @@
 import { runtime } from "webextension-polyfill";
-import assert from "assert";
+import {assert} from "@ueu/ueu-canvas";
 
 export async function getResizedBlob(src: string, width: number, height: number | undefined = undefined) {
   const imageSrc = await contentDownloadImage(src);
