@@ -12,7 +12,7 @@ import { MakeBp } from "./MakeBp";
 import { Course } from "@ueu/ueu-canvas/course/Course";
 import { Term } from "@ueu/ueu-canvas/term/Term";
 import { getStartDateAssignments, NoOverviewModuleFoundError } from "@ueu/ueu-canvas/course/changeStartDate";
-import { IListAction, lutDispatcher, LutSetAction } from "@/ui/reducerDispatchers";
+import { lutDispatcher, LutSetAction } from "@/ui/reducerDispatchers";
 import { sectionDataGenerator } from "@ueu/ueu-canvas/course/blueprint";
 import { batchGen } from "@ueu/ueu-canvas/canvasUtils";
 import { getCourseData } from "@ueu/ueu-canvas/course";
@@ -382,7 +382,9 @@ export function PublishInterface({ course, user }: IPublishInterfaceProps) {
 
   console.log(sectionsToPublish);
 
-  function RenderBpInterface({ course, user }: BpSectionInterface) {
+  // A plain function, not a component. A component declared inside this one gets a new identity on every render,
+  // so React would remount it, and reset the state of everything under it, each time any state here changes.
+  function renderBpInterface({ course, user }: BpSectionInterface) {
     const sectionsListIdentical = allSectionsSelected(sections, sectionsToPublish);
     const allSections = Object.values(sections);
     const selectedSections = selectedOnly(sectionsToPublish);
@@ -511,7 +513,7 @@ export function PublishInterface({ course, user }: IPublishInterfaceProps) {
           if (!loading) setShow(false);
         }}
       >
-        {course && isBlueprint && <RenderBpInterface course={course} user={user} />}
+        {course && isBlueprint && renderBpInterface({ course, user })}
         {course && isDev && (
           <MakeBp
             devCourse={course}
@@ -528,16 +530,6 @@ export function PublishInterface({ course, user }: IPublishInterfaceProps) {
       </Modal>
     </>
   );
-}
-
-export interface IGetFullCoursesProps {
-  course: Course;
-  setEmails: (emails: string[]) => void;
-  setInstructorsByCourseId: (instructorsByCourseId: Record<number, IUserData[]>) => void;
-  dispatchSections: React.Dispatch<IListAction<Course>>;
-  setSectionStart: (start: Temporal.PlainDateTime) => void;
-  setTerm: (term: Term | null) => void;
-  setTargetPageProfilesByCourseId: (profiles: Record<number, IProfile>) => void;
 }
 
 /**

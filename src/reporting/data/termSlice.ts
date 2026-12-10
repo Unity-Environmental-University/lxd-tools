@@ -4,7 +4,7 @@ import { LoadStatus } from "@/reporting/data/loadStatus";
 
 type _ADD_TERM = "ADD_TERM";
 
-export interface TermState {
+interface TermState {
   terms: ITermData[];
   termsById: Record<number, ITermData>;
   status: LoadStatus;
@@ -17,7 +17,7 @@ const initialState: TermState = {
   status: "idle",
 };
 
-export const termSlice = createSlice({
+const termSlice = createSlice({
   name: "terms",
   initialState,
   reducers: {
@@ -37,5 +37,7 @@ export const termSlice = createSlice({
   },
 });
 
-export const { reset, addTerm, setStatus } = termSlice.actions;
+/** @lintignore */
+export const { reset } = termSlice.actions;
+export const { addTerm, setStatus } = termSlice.actions;
 export const termReducer = termSlice.reducer;

@@ -24,7 +24,22 @@ For the sake of code that runs asynchronously, await is used predominantly over 
 
 ### Intentionally unused variables
 
-The code was getting a lot of unused variable warnings that were false flags as those variables were being used outside of the file. Anywhere that happens, the variable now has a leading underscore to indicate that it is intentionally unused.
+ESLint's unused-variable rule is set to ignore names that start with an underscore, so a leading underscore marks a variable or parameter as intentionally unused (for example, a callback argument you have to accept but don't read).
+
+The underscore only silences the warning. It does not make the code worth keeping. If the value is computed for no reason, as with a query whose result is never read, delete it instead of renaming it. A past cleanup found two unused `tabs.query` calls in the background script that were hidden this way.
+
+### Finding unused code (Knip)
+
+[Knip](https://knip.dev) reports files, exports, and dependencies that nothing uses. Run it with `npm run knip`. It also runs in CI on every push, and its configuration is `knip.json` at the repository root.
+
+When Knip reports something, there are four outcomes:
+
+- **Dead code:** delete it. If an export is only used inside its own file, remove the `export` instead.
+- **Intentional leftovers:** keep them, and record that. Tag an export with `/** @lintignore */`. Add a whole file to `ignoreFiles` if it is kept on purpose (for example, a validation that is switched off for now). Both are configured in `knip.json`.
+- **A real entry point Knip can't see:** add it under `entry`. Setting `entry` **replaces** Knip's defaults, so `src/index.ts` is listed explicitly; keep it there.
+- **A dependency that looks unused but isn't:** check how it is used before removing it. Webpack config, Jest config and type packages are common causes.
+
+A useful extra check is `npx knip --production`. It ignores tests, so it also lists exports that only tests use. Those are usually exported just so tests can reach them, but some are code with no production caller at all.
 
 ### Link checking
 
@@ -47,7 +62,7 @@ There are currently four active GitHub Action Workflows:
 
 ### Push Test
 
-On every commit, this action runs runs test coverage, linting and typechecking on the code to ensure that changes haven't caused any errors.
+On every commit, this action runs the tests, ESLint, TypeScript type checking and Knip (unused files, exports and dependencies) to ensure that changes haven't caused any errors.
 
 ### Build Testing
 
@@ -64,7 +79,7 @@ On a merged pull request to main that has more that documentation and workflow f
 ## Tips/Tricks
 
 - `npm run build` writes the production extension to `dist/` inside this repository. Load that folder as an unpacked extension, then reload the extension and existing Canvas tabs after rebuilding.
-- `npm run build:dev` writes to `lxd-extension-build/` inside this repository with a separate local extension identity, so it can coexist with the released extension. `npm run watch:dev` rebuilds the same folder on changes.
+- `npm run build:dev` writes to `dist-dev/` inside this repository with a separate local extension identity, so it can coexist with the released extension. `npm run watch:dev` rebuilds the same folder on changes.
 - A Canvas test environment exists at https://unity.test.instructure.com/.
   - I find myself using a test course in the live Canvas more often, which allows me to reset and pull any course in.
 

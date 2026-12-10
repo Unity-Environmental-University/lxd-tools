@@ -9,15 +9,17 @@ type RootStateInstructors = {
 }
 
 
-export const selectInstructorState = (state: RootStateInstructors) => state.instructors;
-export const selectInstructorsById = createSelector(
+const selectInstructorState = (state: RootStateInstructors) => state.instructors;
+const selectInstructorsById = createSelector(
     [selectInstructorState], (instructors) => instructors.instructorsById)
 
+/** @lintignore */
 export const selectInstructorsStatus = createSelector([selectInstructorState], (instructors) => instructors.status);
+/** @lintignore */
 export const selectInstructors = createSelector([selectInstructorState], (state) =>
     Object.values(state.instructorsById))
 // Selector to get instructors for a specific course
-export const selectInstructorIdsByCourseId = createSelector([selectInstructorState], (instructors) => instructors.instructorsByCourseId)
+const selectInstructorIdsByCourseId = createSelector([selectInstructorState], (instructors) => instructors.instructorsByCourseId)
 export const selectInstructorsByCourseId = createSelector([selectInstructorIdsByCourseId, selectInstructorsById], (userIdByCourseId, userById) => {
     const output: Record<number, IUserData[] | undefined> = {};
     for (const courseId in userIdByCourseId) {

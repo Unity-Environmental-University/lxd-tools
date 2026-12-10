@@ -50,3 +50,13 @@ jobs:
             echo "❌ TypeScript compilation failed"
             exit 1
           fi
+
+      - name: Check unused files
+        working-directory: lxd-tools
+        run: |
+          if npm run knip --if-present; then
+            echo "✅ Knip passed"
+          else
+            echo "❌ Knip failed"
+            exit 1
+          fi

@@ -1,5 +1,5 @@
 import { runtime } from "webextension-polyfill";
-import assert from "assert";
+import assert from "@ueu/ueu-canvas/shims/assert";
 
 export async function getResizedBlob(src: string, width: number, height: number | undefined = undefined) {
   const imageSrc = await contentDownloadImage(src);
@@ -41,7 +41,7 @@ export async function getCroppedSquareBlob(src: string, size: number): Promise<B
   });
 }
 
-export async function contentDownloadImage(src: string) {
+async function contentDownloadImage(src: string) {
   const base64 = await runtime.sendMessage({ downloadImage: src });
   return base64 as string;
 }

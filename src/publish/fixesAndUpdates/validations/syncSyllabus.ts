@@ -35,11 +35,6 @@ export type SyncSyllabusResult = {
 	undoAvailable?: boolean;
 };
 
-// Boolean wrapper kept for callers that only care about success
-export async function syncSyllabus(course: Course): Promise<boolean> {
-	return (await syncSyllabusWithResult(course)).success;
-}
-
 // Synchronize a course syllabus by merging template and course-specific sections
 export async function syncSyllabusWithResult(
 	course: Course,

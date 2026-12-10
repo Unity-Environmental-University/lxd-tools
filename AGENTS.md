@@ -18,32 +18,52 @@ Canvas pages, with separate extension popup and search pages.
 - `src/publish/` handles Blueprint publishing, migrations, profile content, and
   course validations/fixes. Validation contracts and registration live under
   `src/publish/fixesAndUpdates/validations/`; follow the active registry rather
-  than assuming every validation file is enabled.
+  than assuming every validation file is enabled. `validations/index.ts` is the
+  active registry, and each category folder's `index` is a registry too.
+  `courseSpecific/index.ts` has its validations switched off, and
+  `references/index.ts` is intentionally empty. See "Validation layout" below.
 - `src/reporting/` and `src/admin/` contain reporting and administrative UI.
-- `src/canvas-redux/` contains shared Redux slices. Other features use their own
-  state; follow the affected feature's existing pattern.
+- State management is per feature (for example, `src/reporting/` has its own Redux
+  store); follow the affected feature's existing pattern.
 - `@ueu/ueu-canvas` supplies Canvas API models and request utilities. It is an npm
   dependency, not source maintained in this repository. Check its installed
   declarations before assuming an export exists. `src/canvasInstances.ts`
   defines configurable Canvas origins/accounts.
 
+## Validation layout
+
+Each validation category folder under `src/publish/fixesAndUpdates/validations/`
+(for example `courseContent/` and `assignments/`) follows one pattern:
+
+- Each validation lives in its own file, named for the validation
+  (`assignmentRubricPointsValidation.ts`), next to the registry. It exports
+  the validation object and any helpers its tests need. It does not
+  `export default` a list.
+- The folder's `index.ts(x)` is a registry only: it imports validations and
+  default-exports the array of them. It holds no validation logic.
+- Tests go in the folder's `__tests__/` directory and import the validation
+  file directly (`../assignmentRubricPointsValidation`), not the registry.
+- `validations/index.ts` spreads each category registry into the single list
+  the extension runs. A validation is active only if it is reachable from there.
+
 ## Setup and builds
 
-Use npm and the committed `package-lock.json`; CI uses Node.js 24. Run `npm ci`
+Use npm and the committed `package-lock.json`; CI uses Node.js 24. The toolchain
+(ESLint 10, jsdom 27) needs Node.js 20.19+, 22.13+, or 24+. Run `npm ci`
 after switching to a branch with different dependencies. Do not change source
 to work around an outdated `node_modules` installation.
 
 | Command | Behavior |
 | --- | --- |
 | `npm run build` | Production build, minification and TypeScript checking; writes to `dist/` inside the repository. |
-| `npm run build:dev` | Development build in `lxd-extension-build/` inside the repository, with a separate local extension identity. |
+| `npm run build:dev` | Development build in `dist-dev/` inside the repository, with a separate local extension identity. |
 | `npm run watch` | Development watcher writing to `dist/`; retains the normal extension identity. |
-| `npm run watch:dev` | Development watcher writing to `lxd-extension-build/`, using the separate local identity. |
+| `npm run watch:dev` | Development watcher writing to `dist-dev/`, using the separate local identity. |
 
 Output paths resolve against the repository directory, not the shell working directory.
 Both output folders are git-ignored and excluded from ESLint in `eslint.config.mjs`.
 `BUILD_OUTPUT_DIR` can override the output path, but the separate local identity is
-selected only for the exact `lxd-extension-build/` override used by the dev scripts.
+selected only for the exact `dist-dev/` override used by the dev scripts.
 Development builds transpile without type checking; run `npm run typecheck`
 separately. Generated artifacts are ignored; edit sources, not bundles. Version
 values in the generated manifest and update manifests come from `package.json`.
@@ -64,13 +84,34 @@ other, but each must be loaded as its own unpacked extension.
   checks, use `npm test -- --runInBand --runTestsByPath <test-file>`.
 - `npm run typecheck` runs TypeScript without emitting files.
 - `npm run lint` runs the flat ESLint configuration in `eslint.config.mjs`.
+- `npm run knip` runs Knip, which reports unused files, exports, and
+  dependencies. Its configuration is `knip.json`.
 - `npm run build` verifies the production bundles and manifest transforms.
 
-CI runs tests, lint, and type checking on pushes; the PR build workflow also
+`lint` and `typecheck` print a short "passed" message on success, so a clean run
+is unambiguous. `knip` prints nothing when it finds nothing.
+
+CI runs tests, lint, type checking, and Knip on pushes; the PR build workflow also
 builds and uploads an unsigned extension. Run checks appropriate to code changes
 and report actual failures, including existing failures, rather than claiming a
 successful build proves tests pass. Documentation-only changes need link/path
 review, not new implementation tests.
+
+When Knip reports something that is intentional, record that rather than
+deleting it. `knip.json` lists extra entry points under `entry` (including
+`src/index.ts`, which is kept deliberately even though nothing imports it, and the
+validation registries), files kept on purpose under `ignoreFiles`, and
+dependencies it cannot see being used under `ignoreDependencies` (for example,
+`assert`, which Knip reads as the Node built-in while webpack bundles the npm
+package of the same name). Note that setting
+`entry` replaces Knip's default entry patterns, so keep `src/index.ts` listed. An
+export kept on purpose is tagged `/** @lintignore */`. A leading underscore on a
+variable silences ESLint but does not make unused code intentional.
+
+Property-based tests (fast-check, such as `syncSyllabus.property.test.ts`) run
+100 cases per property by default. Set `FC_NUM_RUNS` for a deeper pass after
+changing the code they cover, for example
+`FC_NUM_RUNS=500 npm test -- --runInBand --runTestsByPath <test-file>`.
 
 Jest uses jsdom, ts-jest, aliases from `tsconfig.json`, shared fixtures under
 `src/__mocks__/`, and a browser API mock in `src/__mocks__/runtime.ts`.
@@ -98,11 +139,17 @@ content scripts, and service-worker contexts distinct.
 
 Work on a feature/fix branch, preferably in a separate worktree when the main
 checkout needs to stay unchanged. Preserve unrelated user files and changes.
-Document user-facing changes under Unreleased in `CHANGELOG.md`.
+Record changes in the `[Unreleased]` section of `CHANGELOG.md`. A `release/x.y.z`
+branch holds the work done after `vx.y.z` shipped, up to the next release, so
+everything you change on it belongs under `[Unreleased]`, not in a version
+section that has already been released. Past version sections are history; leave
+them alone. User-facing changes go under Added/Changed/Fixed, and build, tooling,
+and cleanup work goes under Internal. Write entries in plain, friendly language
+that says what changed for the reader.
 
 Use `.github/workflows/` as the authority for current automation:
 
-- `push-test.yaml`: tests, lint, and types on pushes.
+- `push-test.yaml`: tests, lint, types, and Knip on pushes.
 - `build-testing.yml`: PR/manual unsigned builds; artifacts come from
   `lxd-tools/dist` because Actions checks out the source into `lxd-tools/`
   and webpack writes to `dist/` inside it.
@@ -118,6 +165,11 @@ hand-editing `package.json`: it updates `package.json` and both lockfile version
 fields (`version` and `packages[""].version`) together. The repo's `.npmrc` sets
 `git-tag-version=false`, so it makes no commit or tag; `main-deploy.yml` creates
 the `v`-prefixed release tag (e.g. `v3.3.1`) and GitHub Release. Keep tokens out of `.npmrc`.
+
+Do not remind the user about version bumps, changelog entries, or other release
+housekeeping in routine task summaries. The developer already knows the release
+process. Mention it only when they ask, or when a change would actually fail
+`version-check.yml` and they are about to open or merge a PR.
 
 Keep build, packaging, artifact discovery, and distribution-copy paths aligned
 when changing output locations. Release tools have their own lockfile under

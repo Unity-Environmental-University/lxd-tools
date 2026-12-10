@@ -1,7 +1,7 @@
 // This implementation modified from https://github.com/UCBoulder/canvas-userscripts
 
 import ExportApp from "./ExportApp"
-import assert from "assert";
+import {assert} from "@ueu/ueu-canvas";
 import ReactDOM from "react-dom/client";
 import React from "react";
 

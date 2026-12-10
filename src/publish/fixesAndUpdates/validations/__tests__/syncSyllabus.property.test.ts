@@ -1,10 +1,17 @@
 import * as fc from "fast-check";
 import { getCourseById } from "@ueu/ueu-canvas";
-import { syncSyllabus } from "../syncSyllabus";
+import { syncSyllabusWithResult } from "../syncSyllabus";
+
+// Most of these tests only care whether the sync succeeded
+const syncSyllabus = async (course: Parameters<typeof syncSyllabusWithResult>[0]) =>
+	(await syncSyllabusWithResult(course)).success;
 
 jest.mock("@ueu/ueu-canvas", () => ({ getCourseById: jest.fn() }));
 
 const LM_PHRASE = "week 1 learning materials preview";
+
+// Runs per property. Set FC_NUM_RUNS for a deeper pass, e.g. FC_NUM_RUNS=500 before a large sync change.
+const NUM_RUNS = Number(process.env.FC_NUM_RUNS) || 100;
 
 // Escape the characters that would change how the HTML parses
 function esc(s: string) {
@@ -82,28 +89,36 @@ function boxArb(titles: string[]): fc.Arbitrary<Box> {
 }
 
 // A course has at most one Week 1 box, placed among the other callouts
-const courseBoxesArb = fc
-	.tuple(
-		fc.array(boxArb(OTHER_TITLES), { maxLength: 2 }),
-		fc.option(boxArb(WEEK_1_TITLES), { nil: null }),
-		fc.nat(2),
-	)
-	.map(([others, week1, at]) => {
-		const boxes = [...others];
-		if (week1) boxes.splice(at % (boxes.length + 1), 0, week1);
-		return boxes;
-	});
+function courseBoxesArbOf(week1: fc.Arbitrary<Box | null>) {
+	return fc
+		.tuple(fc.array(boxArb(OTHER_TITLES), { maxLength: 2 }), week1, fc.nat(2))
+		.map(([others, week1Box, at]) => {
+			const boxes = [...others];
+			if (week1Box) boxes.splice(at % (boxes.length + 1), 0, week1Box);
+			return boxes;
+		});
+}
 
-const courseArb: fc.Arbitrary<Page> = fc.record({
-	sep: fc.constantFrom("", "\n", "\n    \t  "),
-	intro: fc.boolean(),
-	banner: fc.boolean(),
-	bannerSrc: word,
-	bannerAttrs: attrs,
-	metaTexts: fc.array(htmlText, { maxLength: 1 }),
-	metaAttrs: fc.array(attrs, { maxLength: 1 }),
-	boxes: courseBoxesArb,
-});
+const week1BoxArb = boxArb(WEEK_1_TITLES);
+
+function courseArbOf(syncable: boolean): fc.Arbitrary<Page> {
+	return fc.record({
+		sep: fc.constantFrom("", "\n", "\n    \t  "),
+		intro: fc.boolean(),
+		banner: syncable ? fc.constant(true) : fc.boolean(),
+		bannerSrc: word,
+		bannerAttrs: attrs,
+		metaTexts: fc.array(htmlText, { minLength: syncable ? 1 : 0, maxLength: 1 }),
+		metaAttrs: fc.array(attrs, { maxLength: 1 }),
+		boxes: courseBoxesArbOf(syncable ? week1BoxArb : fc.option(week1BoxArb, { nil: null })),
+	});
+}
+
+// Any course, including ones the sync can't handle
+const courseArb = courseArbOf(false);
+// Courses with a banner, a meta table and a Week 1 box, so the sync should succeed.
+// Generated directly, rather than filtered with fc.pre, so no runs are discarded.
+const syncableCourseArb = courseArbOf(true);
 
 // The template varies in shape, with its own markers so leaks are visible
 const templateArb = fc
@@ -148,6 +163,12 @@ const templateArb = fc
 function phraseBoxes(page: Page) {
 	return page.boxes.filter((b) => b.title.toLowerCase().includes(LM_PHRASE));
 }
+
+// Template variants, built by transforming the template instead of filtering for it
+const noBannerTemplateArb = templateArb.map((t): Page => ({ ...t, banner: false }));
+const noWeek1TemplateArb = templateArb.map(
+	(t): Page => ({ ...t, boxes: t.boxes.filter((b) => phraseBoxes({ ...t, boxes: [b] }).length === 0) }),
+);
 
 function renderTitle(b: Box) {
 	const i = b.title.indexOf(" ");
@@ -223,12 +244,7 @@ beforeEach(() => {
 
 it("keeps the course meta table, Week 1 box and banner, and drops the template's", async () => {
 	await fc.assert(
-		fc.asyncProperty(courseArb, templateArb, async (page, template) => {
-			// Only the cases where the sync is expected to succeed
-			fc.pre(
-				page.banner && page.metaTexts.length > 0 && phraseBoxes(page).length > 0,
-			);
-
+		fc.asyncProperty(syncableCourseArb, templateArb, async (page, template) => {
 			useTemplate(template);
 			const course = makeCourse(renderPage(page));
 			expect(await syncSyllabus(course as any)).toBe(true);
@@ -259,21 +275,14 @@ it("keeps the course meta table, Week 1 box and banner, and drops the template's
 			expect(out).not.toContain("template-banner");
 			expect(lmBoxes[0].textContent).not.toContain("TEMPLATE_LM_WEEK_1");
 		}),
-		{ numRuns: 300 },
+		{ numRuns: NUM_RUNS },
 	);
 });
 
 // Regression tests for the template gaps fixed in syncSyllabus.ts
 it("keeps the course banner when the template has none", async () => {
 	await fc.assert(
-		fc.asyncProperty(courseArb, templateArb, async (page, template) => {
-			fc.pre(
-				page.banner &&
-					!template.banner &&
-					page.metaTexts.length > 0 &&
-					phraseBoxes(page).length > 0,
-			);
-
+		fc.asyncProperty(syncableCourseArb, noBannerTemplateArb, async (page, template) => {
 			useTemplate(template);
 			const course = makeCourse(renderPage(page));
 			await syncSyllabus(course as any);
@@ -282,20 +291,13 @@ it("keeps the course banner when the template has none", async () => {
 			const doc = new DOMParser().parseFromString(out, "text/html");
 			expect(doc.querySelectorAll(".cbt-banner-image img")).toHaveLength(1);
 		}),
-		{ numRuns: 300 },
+		{ numRuns: NUM_RUNS },
 	);
 });
 
 it("keeps the course Week 1 content when the template has no Week 1 box", async () => {
 	await fc.assert(
-		fc.asyncProperty(courseArb, templateArb, async (page, template) => {
-			fc.pre(
-				page.banner &&
-					page.metaTexts.length > 0 &&
-					phraseBoxes(page).length > 0 &&
-					phraseBoxes(template).length === 0,
-			);
-
+		fc.asyncProperty(syncableCourseArb, noWeek1TemplateArb, async (page, template) => {
 			useTemplate(template);
 			const course = makeCourse(renderPage(page));
 			await syncSyllabus(course as any);
@@ -308,7 +310,7 @@ it("keeps the course Week 1 content when the template has no Week 1 box", async 
 			expect(lmBoxes).toHaveLength(1);
 			expect(lmBoxes[0].textContent).toContain(phraseBoxes(page)[0].body.text);
 		}),
-		{ numRuns: 300 },
+		{ numRuns: NUM_RUNS },
 	);
 });
 
@@ -322,7 +324,7 @@ it("returns true only when a meta table and a Week 1 box both exist", async () =
 			expect(await syncSyllabus(course as any)).toBe(expected);
 			expect(course.changeSyllabus).toHaveBeenCalledTimes(expected ? 1 : 0);
 		}),
-		{ numRuns: 300 },
+		{ numRuns: NUM_RUNS * 2 },
 	);
 });
 

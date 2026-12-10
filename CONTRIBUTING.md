@@ -5,7 +5,7 @@ This is the developer guide for the LXD extension. To install and use the extens
 Production builds (`npm run build`) are written to `dist/` inside this repository.
 Load that folder as an unpacked extension, then reload the extension and refresh
 Canvas tabs after rebuilding. `npm run build:dev` and `npm run watch:dev` use
-repo-local `lxd-extension-build/` with a separate local extension identity.
+repo-local `dist-dev/` with a separate local extension identity.
 Older builds used `../dist/`; check the loaded directory if an old version persists.
 
 Current automated release behavior is documented in [docs/BUILD_PROCESS.md](docs/BUILD_PROCESS.md).
@@ -17,7 +17,7 @@ This guide will walk you through setting up your local development environment f
 ### Prerequisites
 
 - [**Git:**](https://git-scm.com/install/) Ensure you have Git installed and configured.
-- **[Node.js](https://nodejs.org/en/download) & [npm](https://docs.npmjs.com/downloading-and-installing-node-js-and-npm):** Verify that your Node.js and npm installations are up-to-date.
+- **[Node.js](https://nodejs.org/en/download) & [npm](https://docs.npmjs.com/downloading-and-installing-node-js-and-npm):** Use Node.js 20.19 or newer, 22.13 or newer, or 24 or newer (CI uses 24), and keep npm up to date.
 - **Existing Tools:**
   - [**lxd-tools**](https://github.com/Unity-Environmental-University/lxd-tools) repository
 - [**GitHub Desktop**](https://desktop.github.com/download/)(optional): Depending on your familiarity working with Git in the command line, GitHub Desktop may be a helpful tool for pulling repos and committing your code changes.
@@ -46,15 +46,24 @@ Note: These dependencies are also defined in the package.json of lxd-tools.
 
 3. After you made changes, please document them in the Unreleased section of the [change log](./CHANGELOG.md)
 
+4. If you're adding a course validation, put it in its own file in the matching folder under `src/publish/fixesAndUpdates/validations/`, tests in that folder's `__tests__/`, and register it in the folder's `index` file. Don't define validations inside an `index` file. See "Validation layout" in [AGENTS.md](AGENTS.md).
+
 #### 3. Testing Your Changes
 
-1. Once the local build is working and you're in a non-main branch, you can make changes to the code and test them in the browser. `npm run build` will output a dist folder that you can load into the browser. `npm run watch` does the same, but rebuilds every time you make a change in the code. `npm run build:dev` and `npm run watch:dev` do the same thing but output to lxd-extension-build and have -local on the version number and (Local) in the title, which makes it a bit easier to know which is which if you load it alongside the production extension.
+1. Once the local build is working and you're in a non-main branch, you can make changes to the code and test them in the browser. `npm run build` will output a dist folder that you can load into the browser. `npm run watch` does the same, but rebuilds every time you make a change in the code. `npm run build:dev` and `npm run watch:dev` do the same thing but output to dist-dev and have -local on the version number and (Local) in the title, which makes it a bit easier to know which is which if you load it alongside the production extension.
 
 2. Jest is the testing suite used for unit testing. Any time you change code, you should run the tests to make sure they still pass. Tests can be run with the command `npm test`.
 
+3. Before you push, also run the other checks that CI runs on every push:
+   - `npm run lint` runs ESLint.
+   - `npm run typecheck` runs the TypeScript compiler without building.
+   - `npm run knip` finds unused files, exports and dependencies. If it reports something that is intentional, see the Knip notes in [AGENTS.md](AGENTS.md) and the [Knowledge Base](docs/KNOWLEDGE_BASE.md) before deleting it.
+
+   `lint` and `typecheck` print a short "passed" message when they succeed.
+
 #### 4. Finalizing Your Changes
 
-- Features that have passed testing and are ready to go into the extension can be pushed to the current release branch.
+- Features that have passed testing and are ready to go into the extension can be submitted via PR to the release branch.
 - Features that still need work may be best placed in their own feature branch.
 
 ## Publishing the Extension
@@ -81,6 +90,17 @@ This guide explains how to publish the LXD Extension.
     +0.1 for feature releases
     +1.0 for massive changes
 
+### 3. Run Tests and Checks
+
+- **Test the Code:**  
+   Run the test suite to validate that all tests pass successfully:
+  `npm test`
+
+- **Run the Other Checks:**  
+   Run `npm run lint`, `npm run typecheck` and `npm run knip`. CI runs all of these on every push, so a failure here will fail the pull request.
+
+- **Fix Any Failures:**  
+   If any tests or checks fail, resolve the issues before proceeding.
 
 ### 4. Build Locally and Test Manually
 
@@ -115,6 +135,8 @@ See [docs/BUILD_PROCESS.md](docs/BUILD_PROCESS.md) for details, including how to
    - Consolidate updates from various branches into the release branch.
 2. **Increment the Version:**
    - Run `npm version <new version>` (updates `package.json` and `package-lock.json`; no commit or tag is made).
+3. **Run Tests and Checks:**
+   - Run `npm test`, `npm run lint`, `npm run typecheck` and `npm run knip`. Ensure everything passes (fix any failures).
 4. **Build Locally**
    - Run `npm run build` to build the extension locally for testing.
 5. **Manual Testing:**

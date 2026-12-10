@@ -1,6 +1,5 @@
 import {ValidationResult} from "@publish/fixesAndUpdates/validations/utils";
 import courseContent from "@publish/fixesAndUpdates/validations/courseContent";
-import syllabusTests from "../publish/fixesAndUpdates/validations/syllabusTests";
 import {Course} from "@ueu/ueu-canvas/course/Course";
 import {CourseValidation} from "@publish/fixesAndUpdates/validations/types";
 
@@ -15,7 +14,7 @@ export interface IIncludesTestAndCourseId extends ValidationResult {
     courseId: number,
 }
 
+/** @lintignore */
 export const tests: CourseValidation<Course, any, any>[] = [
     ...courseContent,
-    ...syllabusTests,
 ]

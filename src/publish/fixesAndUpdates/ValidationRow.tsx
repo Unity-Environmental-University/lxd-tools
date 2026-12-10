@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useEffectAsync } from "@/ui/utils";
 import { errorMessageResult, ValidationResult } from "./validations/utils";
-import assert from "assert";
+import {assert} from "@ueu/ueu-canvas";
 import { Row } from "react-bootstrap";
 import { Course } from "@ueu/ueu-canvas/course/Course";
 
@@ -158,12 +158,12 @@ export function ValidationRow({
 	return <></>;
 }
 
-export function truncateMessage(messageString: string, slim?: boolean) {
+function truncateMessage(messageString: string, slim?: boolean) {
 	if (slim) return messageString.replace(/^(.{200}).*$/, "$1...");
 	return messageString;
 }
 
-export function resultStatusMessage(
+function resultStatusMessage(
 	result: ValidationResult | undefined,
 	loading: boolean,
 	slim?: boolean,

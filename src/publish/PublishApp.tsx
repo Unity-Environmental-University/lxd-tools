@@ -8,17 +8,12 @@ import {AdminApp} from "@/admin/AdminApp";
 import {PublishInterface} from "./publishInterface/PublishInterface";
 import {Alert, Row} from "react-bootstrap";
 import {Course} from "@ueu/ueu-canvas/course/Course";
-import {IMultiSelectOption} from "@/ui/widgets/MuliSelect";
 import { runtime } from "webextension-polyfill";
 
 import {fetchJson} from "@ueu/ueu-canvas/fetch/fetchJson";
 import {LATEST_VERSION_MANIFEST_URL} from "@/publish/consts";
 import validations from "@publish/fixesAndUpdates/validations";
-import {Provider} from "react-redux";
-import {store} from "@publish/publishInterface/videoUpdater/data/store";
-import {CourseValidation} from "@publish/fixesAndUpdates/validations/types";
 
-export type ValidationOption = CourseValidation & IMultiSelectOption
 
 function PublishApp() {
 
@@ -45,24 +40,22 @@ function PublishApp() {
 
 
     return(user && <div>
-        <Provider store={store}>
-            <CourseUpdateInterface
-                course={course}
-                parentCourse={parentCourse??undefined}
-                allValidations={validations}
-                refreshCourse={() => getCourse(true)
-            }/>
-            <PublishInterface course={course} user={user}/>
-            <AdminApp course={course} allValidations={validations}/>
-            <Row>
-                <UpdateNeeded/>
-            </Row>
-        </Provider>
+        <CourseUpdateInterface
+            course={course}
+            parentCourse={parentCourse??undefined}
+            allValidations={validations}
+            refreshCourse={() => getCourse(true)
+        }/>
+        <PublishInterface course={course} user={user}/>
+        <AdminApp course={course} allValidations={validations}/>
+        <Row>
+            <UpdateNeeded/>
+        </Row>
     </div>)
 }
 
 
-export function UpdateNeeded() {
+function UpdateNeeded() {
     const currentVersion = runtime.getManifest().version;
     const [latestVersion, setLatestVersion] = useState<string|undefined>();
 
@@ -90,7 +83,7 @@ export function versionCompare(a:string, b:string) {
     return 0;
 }
 
-export async function getLatestVersionNumber() {
+async function getLatestVersionNumber() {
     const manifest = await fetchJson(LATEST_VERSION_MANIFEST_URL) as { version: string };
     return manifest.version;
 }

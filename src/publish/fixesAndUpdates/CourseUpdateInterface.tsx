@@ -25,7 +25,7 @@ export type CourseUpdateInterfaceProps = {
 	refreshCourse: () => Promise<void>;
 };
 
-export class MismatchedUnloadError extends Error {
+class MismatchedUnloadError extends Error {
 	public name = "Mismatched Unload Error";
 }
 
@@ -307,7 +307,10 @@ export function CourseUpdateInterface({
 	}
 
 	// This is the styling of the course update interface
-	function FixesMode({ course }: { course: Course }) {
+	// (A plain function, not a component. A component declared inside this one gets a new identity on every
+	// render, so React remounts it, and everything under it such as UpdateStartDate, each time any state here
+	// changes, for example while validations run. That reset its state and caused a flicker.)
+	function renderFixesMode(course: Course) {
 		return (
 			<>
 				<h2>Content Fixes for {course.name}</h2>
@@ -425,7 +428,7 @@ export function CourseUpdateInterface({
 							</Button>
 						)}
 					</div>
-					{mode === "fix" && <FixesMode course={course}></FixesMode>}
+					{mode === "fix" && renderFixesMode(course)}
 					{["fix", "unitTest"].includes(mode) && (
 						<CourseValidator
 							key={validationRunId}
