@@ -8,6 +8,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+### Changed
+
+### Internal
+
+## 3.3.2
+
+### Added
+
 - Resurfaced export across sections button for speed grader
 - New `CE "How do I earn it" pages` validation for career institute courses. It finds "How do I earn it" pages that link to the DE badges page or say "DE", and the fix points the link to the CE badges page and changes "DE" to "CE" in the page text.
 - New `"to to" typo` validation. It finds "How do I earn it" pages with the doubled word "to to", and the fix removes the extra "to".
@@ -20,7 +28,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Internal
 
-- Made the extension smaller. Replaced the `assert` package (about 1 MB of source in every bundle) with a tiny local version, and moved React, `@ueu/ueu-canvas`, the datepicker libraries, and the polyfills that several Canvas page scripts shared into common files under `js/shared/`, so each is included once instead of once per script. The generated manifest lists those files automatically.
+- Made the extension smaller. Replaced the `assert` package (about 1 MB of source in every bundle) with a tiny version in ueu-canvas, and moved React, `@ueu/ueu-canvas`, the datepicker libraries, and the polyfills that several Canvas page scripts shared into common files under `js/shared/`, so each is included once instead of once per script. The generated manifest lists those files automatically.
 - Installed knip
 - Got rid of unused dependencies, exports, types, and files
 - Removed old kaltura migration files that were sitting unused since 2024.
