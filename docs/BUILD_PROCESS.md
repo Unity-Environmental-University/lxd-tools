@@ -58,7 +58,7 @@ The workflow performs the following automated steps in sequence:
 6. **Upload to Cloudflare R2** — All artifacts are uploaded to the R2 bucket with appropriate content types. This includes both signed extensions and update manifests needed by the browser extension update mechanisms.
 7. **Version Pruning** — Automatically deletes old versions from R2, keeping only the 5 most recent releases of each file type (`.crx` and `.xpi`). This reduces storage costs while maintaining version history.
 8. **Release Branch** — A release branch (`release/{VERSION}`) is pushed for development. 
-9. **GitHub Release** — The final step creates the `v{VERSION}` tag on the deployed commit and a GitHub Release in a single `gh release create` call. The release notes are the `CHANGELOG.md` section for the version (headings `## 3.3.1`, `## [3.3.1]` or `## [3.3.1] - date`, with empty subsections dropped); if that section is missing or has no entries, a warning is logged and GitHub-generated notes are used instead. The release has three assets: the signed `.crx` (Chrome), the signed `.xpi` (Firefox), and `lxd-extension-{VERSION}-build.zip`, the unpacked build for "Load unpacked" (it excludes the `.crx`, `.xpi` and update manifests). The release is created last on purpose: its existence is what marks the version as deployed.
+9. **GitHub Release** — The final step creates the `v{VERSION}` tag on the deployed commit and a GitHub Release in a single `gh release create` call. The release notes are the `CHANGELOG.md` section for the version (headings `## 3.3.1`, `## [3.3.1]` or `## [3.3.1] - date`, with empty subsections dropped); if that section is missing or has no entries, a warning is logged and GitHub-generated notes are used instead. The release has two assets: the signed `.xpi` (Firefox) and `lxd-extension-{VERSION}-build.zip`, the unpacked build for "Load unpacked". It comes from a separate `npm run build:unpacked` build (`dist-unpacked/`) with no manifest `key`, so Chrome assigns it its own extension ID rather than the managed one; the `.xpi` and R2 files still come from `dist/`. The signed `.crx` is only uploaded to R2 (it is what the managed Chrome install downloads), not attached to the release. The release is created last on purpose: its existence is what marks the version as deployed.
 
 ## Important Considerations
 
@@ -89,7 +89,7 @@ The workflow performs the following automated steps in sequence:
 ### Repository Structure
 
 - **Source code**: `lxd-tools` repository (main branch)
-- **Built artifacts**: GitHub Releases in the `lxd-tools` repository (the `.crx`, `.xpi` and an unpacked-build zip for every version) and the Cloudflare R2 bucket (the 5 most recent versions plus the update manifests)
+- **Built artifacts**: GitHub Releases in the `lxd-tools` repository (the `.xpi` and an unpacked-build zip for every version) and the Cloudflare R2 bucket (the 5 most recent versions plus the update manifests)
 - The former `lxd-tools-build` repository is archived and is no longer written to by the workflow
 
 ## Workflow Execution Environment
@@ -110,7 +110,7 @@ After successful execution, the following files are available:
 | `update.xml`                  | R2 bucket & dist/ | Chrome   | Update manifest for Chrome  |
 | `updates.json`                | R2 bucket & dist/ | Firefox  | Update manifest for Firefox |
 
-The GitHub Release for `v{VERSION}` additionally carries the `.crx`, the `.xpi` and `lxd-extension-{VERSION}-build.zip` (the unpacked build) as downloadable assets.
+The GitHub Release for `v{VERSION}` additionally carries the `.xpi` and `lxd-extension-{VERSION}-build.zip` (the unpacked build) as downloadable assets.
 
 ## Troubleshooting
 
@@ -147,7 +147,7 @@ After fixing the cause, start the workflow manually from main (Actions → "Depl
 The workflow produces the following artifacts for monitoring:
 
 - **GitHub Actions logs**: Real-time build output in Actions tab
-- **GitHub Releases**: A `v{VERSION}` release (with tag, notes and the `.crx`, `.xpi` and build zip assets) created on successful deployment
+- **GitHub Releases**: A `v{VERSION}` release (with tag, notes and the `.xpi` and build zip assets) created on successful deployment
 - **Release branches**: Version-specific branches created at release/{VERSION}
 
 ## Maintenance

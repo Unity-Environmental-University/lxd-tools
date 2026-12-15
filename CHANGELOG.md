@@ -10,7 +10,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- The unpacked build zip on each GitHub Release now gets its own Chrome extension ID instead of the managed one, so it is no longer blocked by policy when it isn't the managed install. The release no longer includes the Chrome `.crx`, which browsers wouldn't install from there; it is still published to the Cloudflare downloads for the managed install.
+
 ### Internal
+
+- Added `npm run build:unpacked`, which writes a key-less build to `dist-unpacked/` for the release zip.
 
 ## 3.3.2
 
