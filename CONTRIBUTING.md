@@ -120,7 +120,7 @@ Merging the release branch into `main` (through a pull request) starts the **Dep
 - Fails if the version in `package.json` has already been deployed.
 - Builds the extension and signs the Chrome (`.crx`) and Firefox (`.xpi`) packages.
 - Pushes a `release/<version>` branch.
-- Creates the `v<version>` tag and a GitHub Release with the changelog notes, the `.crx`, the `.xpi`, and a zip of the unpacked build.
+- Creates the `v<version>` tag and a GitHub Release with the changelog notes, the `.xpi`, and a zip of the unpacked build.
 
 See [docs/BUILD_PROCESS.md](docs/BUILD_PROCESS.md) for details, including how to re-run a failed deploy. PRs to main are blocked if the test workflow or version check workflow fails.
 

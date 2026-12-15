@@ -131,6 +131,13 @@ jobs:
           SIGNED=$(find dist -maxdepth 1 -name "*.xpi" ! -name "lxd-extension-*.xpi" | head -1)
           mv "$SIGNED" "dist/lxd-extension-${{ steps.get_version.outputs.version }}.xpi"
 
+      - name: Build unpacked release zip
+        # A separate build without the manifest "key", so the zip's Chrome extension ID differs
+        # from the policy-installed one. Only the GitHub Release zip comes from this build; the
+        # .crx/.xpi and everything uploaded to R2 come from dist/ above.
+        working-directory: lxd-tools
+        run: npm run build:unpacked
+
       - name: Find necessary files
         id: find_files
         run: |
@@ -231,13 +238,13 @@ jobs:
             body != "" { body = body "\n" }
             END { flush() }
           ' CHANGELOG.md > "$NOTES_FILE"
-          # Release assets: the signed Chrome (.crx) and Firefox (.xpi) packages, plus a
-          # zip of the unpacked build for "Load unpacked". The update manifests are
-          # deployment plumbing and the packages are attached separately, so neither
-          # goes in the zip.
+          # Release assets: the signed Firefox (.xpi) package, plus a
+          # zip of the unpacked build for "Load unpacked". That zip comes from the
+          # key-less dist-unpacked/ build; the update manifests are deployment plumbing,
+          # so they stay out of it.
           BUILD_ZIP="$RUNNER_TEMP/lxd-extension-$VERSION-build.zip"
-          (cd dist && zip -r -q "$BUILD_ZIP" . -x '*.crx' '*.xpi' updates.json update.xml)
-          ASSETS=("dist/lxd-extension-$VERSION.crx" "dist/lxd-extension-$VERSION.xpi" "$BUILD_ZIP")
+          (cd dist-unpacked && zip -r -q "$BUILD_ZIP" . -x updates.json update.xml)
+          ASSETS=("dist/lxd-extension-$VERSION.xpi" "$BUILD_ZIP")
           for f in "${ASSETS[@]}"; do
             [ -s "$f" ] || { echo "ERROR: release asset missing or empty: $f"; exit 1; }
           done

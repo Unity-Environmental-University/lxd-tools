@@ -5,7 +5,7 @@ import tseslint from "typescript-eslint";
 export default tseslint.config(
     {
         // Generated build output; ESLint does not read .gitignore in flat config.
-        ignores: ["dist/**", "dist-dev/**"],
+        ignores: ["dist/**", "dist-dev/**", "dist-unpacked/**"],
     },
     ...tseslint.configs.recommended,
     {
