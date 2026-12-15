@@ -49,6 +49,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## 3.3.1
 
 ### Changed
+
 - "Set Selected Bios" now updates only the sections that are checked. It used to rewrite the profile page on every section.
 - Set Bios now shows the error for every section that fails, not only the last one.
 - Publish and Set Bios skip sections that have no course id and name them in the status message, instead of sending "undefined" to Canvas. Unchecked sections are no longer counted in the "Published N sections" message.
@@ -93,10 +94,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## 3.3.0
 
 ### Added
+
 - Validation adding a course evaluation reminder page to the last module of a course.
 - Syllabus Sync functionality added
 
 ### Internal
+
 - Release workflow: `main-deploy.yml` now runs on push to `main` or manual dispatch (main only), uses a `production` environment, and is the only workflow that publishes. The old `manual-deploy.yml` ("Build testing") is removed; `build-testing.yml` (renamed from `pr-build.yml`) is the single build-only workflow and also runs manually.
 - Pins workflow actions to commit SHAs and installs with `npm ci` (lockfile enforced) in the build, test and deploy workflows
 - crx3 and web-ext are pinned in `.github/release-tools/` with their own lockfile instead of being fetched unpinned with `npx` during a release
@@ -111,10 +114,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## 3.2.5
 
 ### Added
+
 - New course overview formatting validation
 - Introduces a validation to add "Begin Course" and "Contract Your Instructor" buttons to home page in UG courses.
 
 ### Changed
+
 - Finish Migration and Lock All continue when an individual blueprint item cannot be locked, then report the items and Canvas errors that failed. External tools are skipped, and home/profile pages remain unlocked for section profile writes.
 - Handles previously uncaught errors in the process of getting faculty bios.
 - Handles bug where error would be thrown on attempt to lock external tools in a blueprint.
@@ -122,11 +127,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Handles duplicate tab bug in search.
 
 ### Internal
+
 - Update dependencies to patch vulnerabilities
 
 ## 3.2.4
 
 ### Changed
+
 - Fixed Finish Migration not completing: the course is now set as a blueprint before its content is locked. Locking first always failed because Canvas has no blueprint template until the course is a blueprint, which left the migration unfinished. Errors during this step now show the actual Canvas message.
 - Fixed locking during Finish Migration sending the wrong content type and id to Canvas (module item `Assignment` / module item id instead of `assignment` / content id), which made Canvas reject every item with a 400.
 - Removed the "initial sync" step from Finish Migration. Canvas rejects a sync with "No associated courses to migrate to", and a newly created blueprint can't have associated courses yet. The pre-3.2.2 flow never synced.
@@ -141,10 +148,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## 3.2.2
 
 ### Added
+
 - Career Edge Canvas instance support: the popup now detects Unity vs. Career Edge from the active tab, lists the matching subaccounts, and course search runs against the selected instance even if it isn't the active tab.
 - Legacy profile support: if a blueprint has no pages tagged with `data-profile-*` attributes, profile resolution falls back to the home page (matched by `home` slug or `front_page` flag).
 
 ### Changed
+
 - Blueprint migration finish workflow is more reliable: locking is chunked to avoid rate limiting, shows progress, tracks completion state, syncs only after locking, and can resume after a reload.
 - Bug fixed where date keystroke entry was wonky on Update State Date. Also limited date selection to within 365 days of current day to prevent runaway dates happening by mistake.
 - Confirmation modal now pops up confirming when validations are complete.
@@ -152,49 +161,59 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Fixes start date text input from inferring valid dates from an invalidly entered date. Red error highlight to make sure you know your date entry wasn't accepted.
 
 ### Internal
+
 - In all GitHub Action workflows, updated node version to 24 and pinned Ubunutu to 22.04 at the recommendation of GitHub. Previously using node v20, which is deprecating in October. Ubuntu was previously using latest, pinning it to a specific version just to avoid unexpected problems from future updates.
 - Wrapped `let currentContentItem = await CurrentContentClass?.getFromUrl();` in ui/course/main.tsx in a try/catch block to prevent an issue where BP and Section buttons weren't rendering on the syllabus.
 
 ## 3.2.1
 
 ### Added
+
 - Added support for instructor profile page
 - Module elemented required validation reintroduced
 - LISA search added to the pop up
 
 ### Changed
+
 - Removed old validations to lighten the extension and start fresh
 
 ### Internal
+
 - Canvas URL dynamically generated instead of always pointing at unity.instructure.com
 
 ## 3.2.0
 
 ### Changed
+
 - Majorty of validations removed from the extension
 
 ## 3.1.9
 
 ### Changed
+
 - Flipped the switch to turn Citations Module button back on in MakeBp Screen
 
 ### Internal
+
 - Changed devCourseId to templateCourseId in EmailLink(more accurate)
 - Change EmailLink from hardcoding template course IDs to having the IDs as variables, increasing clarity of which ID is for which level
 
 ## 3.1.8
 
 ### Changed
+
 - Corrected dev template course IDs in EmailLink
 
 ## 3.1.7
 
 ### Changed
+
 - Hid Academic Integrity Assignment button(MakeBp.tsx)
 - Narrowed the courses that AI Literacy Assignment button shows up on in grad(PROF510, SBUS503, PROF510)
 - Updates to courseOverviewTest validation language
 
 ### Internal
+
 - Changed build.yml to manual-deploy.yml
 - Fixed and updated dependencies
 - Removed SourceMapDevToolPlugin because it was causing duplication of source maps
@@ -202,6 +221,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## 3.1.6
 
 ### Changed
+
 - Policy tech link for honor code in syllabus
 
 ## 3.1.5
