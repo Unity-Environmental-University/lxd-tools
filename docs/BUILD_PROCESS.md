@@ -164,7 +164,7 @@ The workflow produces the following artifacts for monitoring:
 
 ### Updating the release tools
 
-`crx3` and `web-ext` are pinned in `.github/release-tools/package.json` and its own `package-lock.json`, separate from the extension's dependencies so the root `overrides` do not apply to them. To update them, change the versions there, run `npm install` in that folder, and commit both files. A pull request that only changes `.github/release-tools/` does not start the deploy workflow and does not need a version bump; the new versions are used by the next release. The Build testing workflow runs `npm ci --ignore-scripts` in that folder on every pull request, so an out-of-sync lockfile fails the PR.
+`crx3` and `web-ext` are pinned in `.github/release-tools/package.json` and its own `package-lock.json`, separate from the extension's dependencies so the root `overrides` do not apply to them. To update them, change the versions there, run `npm install` in that folder, and commit both files. A pull request that only changes `.github/release-tools/` does not start the deploy workflow and does not need a version bump; the new versions are used by the next release. That `package.json` carries one `overrides` entry, `css-what` 8.1.0: `web-ext` reaches it through `cheerio-select`, which still asks for 6.x, and 6.x has open security advisories. Drop the override once `web-ext` pulls in a fixed version itself, and check `web-ext lint` still gives the same results after changing it. The Build testing workflow runs `npm ci --ignore-scripts` in that folder on every pull request, so an out-of-sync lockfile fails the PR.
 
 ## Related Documentation
 
