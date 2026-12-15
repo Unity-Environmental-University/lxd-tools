@@ -19,7 +19,7 @@ The deployment pipeline manages version control, package signing, storage on Clo
 - Pull request is closed without merging, opened or updated
 - A manual run started on any ref other than main (the job is skipped)
 
-Test builds that must not publish use the separate **Build testing** workflow (`build-testing.yml`), which runs on pull requests and can be started manually for any branch. It uploads an unsigned `dist/` as a workflow artifact and never uses the secrets below.
+Test builds that must not publish use the separate **Build testing** workflow (`build-testing.yml`), which runs on pull requests and can be started manually for any branch. It uploads an unsigned `dist-unpacked/` (the `npm run build:unpacked` build, which has no manifest `key` and so gets its own Chrome extension ID) as a workflow artifact and never uses the secrets below.
 
 ## Pre-requisites
 

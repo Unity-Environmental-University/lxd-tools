@@ -84,14 +84,16 @@ jobs:
           cat package.json | grep -A2 ueu-canvas
 
       - name: Build lxd-tools
+        # The key-less unpacked variant (same production build otherwise), so testers can
+        # load the artifact without it colliding with the policy-installed extension ID.
         working-directory: lxd-tools
-        run: npm run build
+        run: npm run build:unpacked
 
       - name: Upload build artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: lxd-tools
-          path: lxd-tools/dist
+          path: lxd-tools/dist-unpacked
           if-no-files-found: "error"
           retention-days: 30
 
