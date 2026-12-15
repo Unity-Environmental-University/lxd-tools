@@ -53,7 +53,7 @@ const enrollmentsSlice = createSlice({
 
 /** @lintignore */
 export const { clear } = enrollmentsSlice.actions;
-export const { setUserEnrollmentsStatus, updateEnrollment } = enrollmentsSlice.actions;
+export const { updateEnrollment } = enrollmentsSlice.actions;
 
 
 export const enrollmentsReducer = enrollmentsSlice.reducer;
