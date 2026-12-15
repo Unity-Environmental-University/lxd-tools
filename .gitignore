@@ -13,6 +13,7 @@ bun.lock
 /build
 dist/
 dist-dev/
+dist-unpacked/
 # Old dev build folder (renamed to dist-dev/); kept so leftovers in local
 # checkouts are never committed by accident.
 lxd-extension-build/

@@ -1,11 +1,11 @@
 {
   "name": "lxd-tools-react",
-  "version": "3.3.2",
+  "version": "3.3.3",
   "private": true,
   "main": "src/publish/index.tsx",
   "dependencies": {
     "@reduxjs/toolkit": "2.15",
-    "@ueu/ueu-canvas": "^0.1.0",
+    "@ueu/ueu-canvas": "^0.1.1",
     "bootstrap": "^5.3.3",
     "date-fns": "^3.6.0",
     "react-bootstrap": "^2.10.5",
@@ -64,8 +64,9 @@
   },
   "scripts": {
     "build": "cross-env NODE_ENV=production webpack --config webpack.config.js",
+    "build:unpacked": "cross-env NODE_ENV=production UNPACKED_RELEASE_BUILD=1 BUILD_OUTPUT_DIR=dist-unpacked webpack --config webpack.config.js",
     "build:dev": "cross-env BUILD_OUTPUT_DIR=dist-dev webpack --config webpack.config.js",
-    "watch": "webpack -w --config webpack.config.js",
+    "watch": "webpack NODE_ENV=production -w --config webpack.config.js",
     "watch:dev": "cross-env BUILD_OUTPUT_DIR=dist-dev webpack -w --config webpack.config.js",
     "pack:crx": "google-chrome --pack-extension=dist --pack-extension-key=chrome-key.pem && mv dist.crx \"dist/lxd-extension-$(node -p 'require(\"./package.json\").version').crx\"",
     "test": "jest",

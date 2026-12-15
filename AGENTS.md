@@ -151,8 +151,8 @@ Use `.github/workflows/` as the authority for current automation:
 
 - `push-test.yaml`: tests, lint, types, and Knip on pushes.
 - `build-testing.yml`: PR/manual unsigned builds; artifacts come from
-  `lxd-tools/dist` because Actions checks out the source into `lxd-tools/`
-  and webpack writes to `dist/` inside it.
+  `lxd-tools/dist-unpacked` (the key-less `npm run build:unpacked` build) because
+  Actions checks out the source into `lxd-tools/` and webpack writes inside it.
 - `main-deploy.yml`: production signing, R2 uploads/pruning, build-repository
   sync, release branches, and GitHub Releases (tag, changelog notes, and
   build assets) on eligible pushes/manual runs from main.

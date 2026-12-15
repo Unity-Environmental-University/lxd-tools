@@ -19,7 +19,7 @@ The deployment pipeline manages version control, package signing, storage on Clo
 - Pull request is closed without merging, opened or updated
 - A manual run started on any ref other than main (the job is skipped)
 
-Test builds that must not publish use the separate **Build testing** workflow (`build-testing.yml`), which runs on pull requests and can be started manually for any branch. It uploads an unsigned `dist/` as a workflow artifact and never uses the secrets below.
+Test builds that must not publish use the separate **Build testing** workflow (`build-testing.yml`), which runs on pull requests and can be started manually for any branch. It uploads an unsigned `dist-unpacked/` (the `npm run build:unpacked` build, which has no manifest `key` and so gets its own Chrome extension ID) as a workflow artifact and never uses the secrets below.
 
 ## Pre-requisites
 
@@ -58,7 +58,7 @@ The workflow performs the following automated steps in sequence:
 6. **Upload to Cloudflare R2** — All artifacts are uploaded to the R2 bucket with appropriate content types. This includes both signed extensions and update manifests needed by the browser extension update mechanisms.
 7. **Version Pruning** — Automatically deletes old versions from R2, keeping only the 5 most recent releases of each file type (`.crx` and `.xpi`). This reduces storage costs while maintaining version history.
 8. **Release Branch** — A release branch (`release/{VERSION}`) is pushed for development. 
-9. **GitHub Release** — The final step creates the `v{VERSION}` tag on the deployed commit and a GitHub Release in a single `gh release create` call. The release notes are the `CHANGELOG.md` section for the version (headings `## 3.3.1`, `## [3.3.1]` or `## [3.3.1] - date`, with empty subsections dropped); if that section is missing or has no entries, a warning is logged and GitHub-generated notes are used instead. The release has three assets: the signed `.crx` (Chrome), the signed `.xpi` (Firefox), and `lxd-extension-{VERSION}-build.zip`, the unpacked build for "Load unpacked" (it excludes the `.crx`, `.xpi` and update manifests). The release is created last on purpose: its existence is what marks the version as deployed.
+9. **GitHub Release** — The final step creates the `v{VERSION}` tag on the deployed commit and a GitHub Release in a single `gh release create` call. The release notes are the `CHANGELOG.md` section for the version (headings `## 3.3.1`, `## [3.3.1]` or `## [3.3.1] - date`, with empty subsections dropped); if that section is missing or has no entries, a warning is logged and GitHub-generated notes are used instead. The release has two assets: the signed `.xpi` (Firefox) and `lxd-extension-{VERSION}-build.zip`, the unpacked build for "Load unpacked". It comes from a separate `npm run build:unpacked` build (`dist-unpacked/`) with no manifest `key`, so Chrome assigns it its own extension ID rather than the managed one; the `.xpi` and R2 files still come from `dist/`. The signed `.crx` is only uploaded to R2 (it is what the managed Chrome install downloads), not attached to the release. The release is created last on purpose: its existence is what marks the version as deployed.
 
 ## Important Considerations
 
@@ -89,7 +89,7 @@ The workflow performs the following automated steps in sequence:
 ### Repository Structure
 
 - **Source code**: `lxd-tools` repository (main branch)
-- **Built artifacts**: GitHub Releases in the `lxd-tools` repository (the `.crx`, `.xpi` and an unpacked-build zip for every version) and the Cloudflare R2 bucket (the 5 most recent versions plus the update manifests)
+- **Built artifacts**: GitHub Releases in the `lxd-tools` repository (the `.xpi` and an unpacked-build zip for every version) and the Cloudflare R2 bucket (the 5 most recent versions plus the update manifests)
 - The former `lxd-tools-build` repository is archived and is no longer written to by the workflow
 
 ## Workflow Execution Environment
@@ -110,7 +110,7 @@ After successful execution, the following files are available:
 | `update.xml`                  | R2 bucket & dist/ | Chrome   | Update manifest for Chrome  |
 | `updates.json`                | R2 bucket & dist/ | Firefox  | Update manifest for Firefox |
 
-The GitHub Release for `v{VERSION}` additionally carries the `.crx`, the `.xpi` and `lxd-extension-{VERSION}-build.zip` (the unpacked build) as downloadable assets.
+The GitHub Release for `v{VERSION}` additionally carries the `.xpi` and `lxd-extension-{VERSION}-build.zip` (the unpacked build) as downloadable assets.
 
 ## Troubleshooting
 
@@ -147,7 +147,7 @@ After fixing the cause, start the workflow manually from main (Actions → "Depl
 The workflow produces the following artifacts for monitoring:
 
 - **GitHub Actions logs**: Real-time build output in Actions tab
-- **GitHub Releases**: A `v{VERSION}` release (with tag, notes and the `.crx`, `.xpi` and build zip assets) created on successful deployment
+- **GitHub Releases**: A `v{VERSION}` release (with tag, notes and the `.xpi` and build zip assets) created on successful deployment
 - **Release branches**: Version-specific branches created at release/{VERSION}
 
 ## Maintenance
@@ -164,7 +164,7 @@ The workflow produces the following artifacts for monitoring:
 
 ### Updating the release tools
 
-`crx3` and `web-ext` are pinned in `.github/release-tools/package.json` and its own `package-lock.json`, separate from the extension's dependencies so the root `overrides` do not apply to them. To update them, change the versions there, run `npm install` in that folder, and commit both files. A pull request that only changes `.github/release-tools/` does not start the deploy workflow and does not need a version bump; the new versions are used by the next release. The Build testing workflow runs `npm ci --ignore-scripts` in that folder on every pull request, so an out-of-sync lockfile fails the PR.
+`crx3` and `web-ext` are pinned in `.github/release-tools/package.json` and its own `package-lock.json`, separate from the extension's dependencies so the root `overrides` do not apply to them. To update them, change the versions there, run `npm install` in that folder, and commit both files. A pull request that only changes `.github/release-tools/` does not start the deploy workflow and does not need a version bump; the new versions are used by the next release. That `package.json` carries one `overrides` entry, `css-what` 8.1.0: `web-ext` reaches it through `cheerio-select`, which still asks for 6.x, and 6.x has open security advisories. Drop the override once `web-ext` pulls in a fixed version itself, and check `web-ext lint` still gives the same results after changing it. The Build testing workflow runs `npm ci --ignore-scripts` in that folder on every pull request, so an out-of-sync lockfile fails the PR.
 
 ## Related Documentation
 

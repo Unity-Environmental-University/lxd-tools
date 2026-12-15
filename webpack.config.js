@@ -14,6 +14,9 @@ const outputPath = path.resolve(__dirname, relativeOutputDir);
 const BASE_URL = "https://cdn-lxd-extension-delivery.unity.edu";
 const isLocalBuild =
   outputPath === path.resolve(__dirname, "dist-dev");
+// The unpacked build attached to GitHub Releases. It omits the manifest "key", so Chrome derives its own extension
+// ID instead of the one the managed (group policy) install uses. Set only by the deploy workflow.
+const isUnpackedReleaseBuild = process.env.UNPACKED_RELEASE_BUILD === "1";
 const addonId = isLocalBuild
   ? "lxd-extension-local@unity.edu"
   : "lxd-extension@unity.edu";
@@ -187,6 +190,12 @@ const transformManifest = (content) => {
     delete manifest.browser_specific_settings.gecko.update_url;
   }
 
+  if (isUnpackedReleaseBuild) {
+    // Without "key", Chrome gives the unpacked folder its own ID, so it never collides with the
+    // policy-installed extension. The Firefox id and update_url stay as they are.
+    delete manifest.key;
+  }
+
   return JSON.stringify(manifest, null, 2);
 };
 
@@ -273,6 +282,8 @@ module.exports = {
   },
   cache: {
     type: "filesystem",
+    // Keep the unpacked release variant's cached manifest/page titles apart from the normal build's.
+    name: isUnpackedReleaseBuild ? "unpacked-release" : "default",
     allowCollectingMemory: true,
   },
   entry,
