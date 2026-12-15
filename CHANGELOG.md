@@ -22,6 +22,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Internal
 
 - Added `npm run build:unpacked`, which writes a key-less build to `dist-unpacked/` for the release zip.
+- Pull request test builds now use the key-less unpacked build too, so the downloadable artifact can be loaded without clashing with the managed extension.
 
 ## 3.3.2
 
