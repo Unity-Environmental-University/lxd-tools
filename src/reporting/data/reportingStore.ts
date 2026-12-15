@@ -22,14 +22,14 @@ type ReportingState = ReturnType<typeof reducer>;
  * Only non-user data is persisted. Course rosters, enrollments and course data (which embeds
  * teacher lists) are user data that goes stale, so they are fetched fresh each session.
  */
-export const PERSISTED_KEYS = ["terms", "accounts"] as const satisfies readonly (keyof ReportingState)[];
+const PERSISTED_KEYS = ["terms", "accounts"] as const satisfies readonly (keyof ReportingState)[];
 
 /**
  * Earlier versions persisted every slice. Drop anything that is no longer persisted so stale
  * rosters and in-flight loading flags are not rehydrated; the next write then removes them
  * from storage.
  */
-export const reportingMigrations: MigrationManifest = {
+const reportingMigrations: MigrationManifest = {
     1: (state) => {
         if (!state) return state;
         const persisted = state as Record<string, unknown>;
@@ -56,6 +56,7 @@ const discardIncompleteLoads = createTransform<any, any>(
     {whitelist: [...PERSISTED_KEYS]},
 );
 
+/** @lintignore Exercised by reportingStore.test.ts */
 export const persistConfig: PersistConfig<ReportingState> = {
     key: "reportingStore",
     version: 1,
@@ -79,4 +80,3 @@ export const persistor = persistStore(reportingStore);
 
 export type RootReportingState = ReturnType<typeof reducer>;
 export type AppDispatch = typeof reportingStore.dispatch;
-export type RootState = ReturnType<typeof reportingStore.getState>;

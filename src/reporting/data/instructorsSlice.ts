@@ -59,5 +59,5 @@ const instructorsSlice = createSlice({
 
 /** @lintignore */
 export const { setStatus } = instructorsSlice.actions;
-export const { updateInstructors } = instructorsSlice.actions;
+export const { setCourseInstructorsStatus, updateInstructors } = instructorsSlice.actions;
 export const instructorReducer = instructorsSlice.reducer;

@@ -8,10 +8,10 @@ type RootReportingState = {
     enrollments: EnrollmentsState;
 }
 
-export const selectEnrollmentsById = ({enrollments}: RootReportingState) => enrollments.enrollmentsById;
-export const selectEnrollmentsByCourseId = ({enrollments}: RootReportingState) =>
+const selectEnrollmentsById = ({enrollments}: RootReportingState) => enrollments.enrollmentsById;
+const selectEnrollmentsByCourseId = ({enrollments}: RootReportingState) =>
     enrollments.enrollmentsByCourseId;
-export const selectEnrollmentsByUserId = ({enrollments}: RootReportingState) =>
+const selectEnrollmentsByUserId = ({enrollments}: RootReportingState) =>
     enrollments.enrollmentsByUserId;
 
 /** @lintignore */
