@@ -5,7 +5,7 @@
   "main": "src/publish/index.tsx",
   "dependencies": {
     "@reduxjs/toolkit": "2.15",
-    "@ueu/ueu-canvas": "^0.1.0",
+    "@ueu/ueu-canvas": "^0.1.1",
     "bootstrap": "^5.3.3",
     "date-fns": "^3.6.0",
     "react-bootstrap": "^2.10.5",
