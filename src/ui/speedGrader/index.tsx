@@ -1,19 +1,48 @@
 // This implementation modified from https://github.com/UCBoulder/canvas-userscripts
 
 import ExportApp from "./ExportApp"
-import {assert} from "@ueu/ueu-canvas";
 import ReactDOM from "react-dom/client";
 import React from "react";
 
-const rootContainer = document.querySelector('#gradebook_header div.statsMetric')
-const root = document.createElement("span")
-root.className = "lxd-bs"
-assert(rootContainer);
-rootContainer?.appendChild(root);
-const rootDiv = ReactDOM.createRoot(root);
+// SpeedGrader is a React app that builds its header after document_end, and its
+// class names are hashed, so we anchor on the stable data-testid and wait for it.
+const CONTAINER_SELECTOR = '[data-testid="stats-container"]';
+const MOUNT_TIMEOUT_MS = 30_000;
 
-rootDiv.render(
-    <React.StrictMode>
-        <ExportApp/>
-    </React.StrictMode>
-)
+const root = document.createElement("span")
+root.className = "lxd-bs lxd-export-buttons"
+const rootDiv = ReactDOM.createRoot(root);
+let rendered = false;
+
+function attach(): boolean {
+    const container = document.querySelector(CONTAINER_SELECTOR);
+    if (!container) return false;
+    // Placed first, so the buttons sit to the left of the "Graded" count.
+    // The container is a block element; make it a row so the buttons sit beside the stats.
+    container.classList.add("lxd-stats-row");
+    if (root.parentElement !== container) container.prepend(root);
+    if (!rendered) {
+        rendered = true;
+        rootDiv.render(
+            <React.StrictMode>
+                <ExportApp/>
+            </React.StrictMode>
+        )
+    }
+    return true;
+}
+
+attach();
+
+// Keep watching: SpeedGrader may rebuild the header (e.g. when switching students),
+// which would drop our node. Re-attach whenever that happens.
+const observer = new MutationObserver(() => {
+    if (!root.isConnected || !root.parentElement?.matches(CONTAINER_SELECTOR)) attach();
+});
+observer.observe(document.body, {childList: true, subtree: true});
+
+setTimeout(() => {
+    if (!rendered) {
+        console.warn(`LXD Tools: SpeedGrader header (${CONTAINER_SELECTOR}) not found; export buttons not shown.`);
+    }
+}, MOUNT_TIMEOUT_MS);

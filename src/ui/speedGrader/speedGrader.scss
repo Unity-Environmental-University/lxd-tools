@@ -17,3 +17,36 @@
     text-align: left;
   }
 }
+
+
+// Compact export buttons that sit to the left of SpeedGrader's stats row.
+.lxd-export-buttons {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  gap: 4px;
+  margin-right: 12px;
+
+  button {
+    padding: 1px 6px;
+    font-size: 11px;
+    line-height: 1.4;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  // On narrow windows, stack the buttons vertically to save horizontal space.
+  @media (max-width: 1350px) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    margin-right: 8px;
+  }
+}
+
+// Applied to SpeedGrader's stats container so our buttons and its stats share one row.
+.lxd-stats-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
