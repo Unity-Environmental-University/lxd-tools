@@ -72,7 +72,8 @@
     "test": "jest",
     "lint": "eslint && echo ✅ ESLint passed",
     "typecheck": "tsc --noEmit && echo ✅ TypeScript compilation passed",
-    "knip": "knip"
+    "knip": "knip",
+    "check": "npm test && npm run typecheck && npm run lint && npm run knip"
   },
   "eslintConfig": {
     "extends": [

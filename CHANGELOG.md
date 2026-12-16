@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - The SpeedGrader export buttons appear again. Canvas changed the SpeedGrader header, so the extension could no longer find where to put them; it now waits for the header to load and re-adds the buttons if Canvas redraws it.
+- Added check to package.json scripts to quickly run all tests and checks that the push action runs.
 
 ### Internal
 
