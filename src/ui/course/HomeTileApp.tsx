@@ -6,7 +6,7 @@ import { Course } from "@ueu/ueu-canvas";
 import { getHometileSrcPage, regenerateHomeTiles } from "@/ui/course/hometile";
 import { getBannerImage } from "@ueu/ueu-canvas";
 import { Row } from "react-bootstrap";
-import {anchor} from "@/canvasAnchors";
+import {findAnchors} from "@/canvasAnchors";
 
 type HomeTileAppProps = {
   course: Course;
@@ -24,7 +24,7 @@ export function HomeTileApp({ course, el }: HomeTileAppProps) {
     setRunning(true);
     setShowModal(true);
     await regenerateHomeTiles(course);
-    const homeTiles = document.querySelectorAll(anchor("homeTileImages")) as NodeListOf<HTMLImageElement>;
+    const homeTiles = findAnchors<HTMLImageElement>("homeTileImages");
     try {
       await Promise.all(
         Array.from(homeTiles).map(async (tile) => {

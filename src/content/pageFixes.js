@@ -1,7 +1,7 @@
-import {anchor} from "@/canvasAnchors";
+import {findAnchor} from "@/canvasAnchors";
 
 (async() => {
-  let link = document.querySelector(anchor("pagesNavLink"));
+  let link = findAnchor("pagesNavLink");
   if (link) {
     let url = link.getAttribute('href');
     url = url.replace('wiki', 'pages');

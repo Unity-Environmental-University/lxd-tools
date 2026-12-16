@@ -3,8 +3,7 @@
 import ExportApp from "./ExportApp"
 import ReactDOM from "react-dom/client";
 import React from "react";
-import {anchor} from "@/canvasAnchors";
-import {requireAnchor} from "@/utils/requireAnchor";
+import {anchor, findAnchor} from "@/canvasAnchors";
 
 // SpeedGrader is a React app that builds its header after document_end, and its
 // class names are hashed, so we anchor on the stable data-testid and wait for it.
@@ -43,6 +42,7 @@ const observer = new MutationObserver(() => {
 });
 observer.observe(document.body, {childList: true, subtree: true});
 
-// Reports (console + extension storage) if the header never shows up; attach() itself is
-// driven by the observer above.
-void requireAnchor("speedGraderStats", {timeoutMs: MOUNT_TIMEOUT_MS});
+// attach() is driven by the observer above; this just reports if the header never showed up.
+setTimeout(() => {
+    if (!rendered) findAnchor("speedGraderStats");
+}, MOUNT_TIMEOUT_MS);

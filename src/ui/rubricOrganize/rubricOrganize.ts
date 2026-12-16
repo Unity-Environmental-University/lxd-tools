@@ -14,8 +14,7 @@
  * OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
  */
 
-import {anchor} from "@/canvasAnchors";
-import {requireAnchor} from "@/utils/requireAnchor";
+import {anchor, findAnchor} from "@/canvasAnchors";
 
 // ==UserScript==
 // @include     https://*.instructure.com/courses/*/rubrics/*
@@ -29,19 +28,16 @@ import {requireAnchor} from "@/utils/requireAnchor";
     return;
   }
 
-  // Reports if Canvas no longer renders the rubrics container; the logic below does not wait for it.
-  void requireAnchor("rubricsRoot");
-
   // Start the edit mode detection.
   waitForEdit();
 
   // Use MutationObserver to detect when edit mode is entered.
   function waitForEdit(mutations?: MutationRecord[], observer?: MutationObserver): void {
-    const parent: HTMLElement | null = document.querySelector<HTMLElement>(anchor("rubricsRoot"));
+    const parent = findAnchor<HTMLElement>("rubricsRoot");
     if (!parent) {
       return;
     }
-    const el: Element | null = parent.querySelector(anchor("rubricEditing"));
+    const el: Element | null = findAnchor("rubricEditing", parent);
     if (!el) {
       if (observer === undefined) {
         const obs: MutationObserver = new MutationObserver(waitForEdit);
@@ -58,17 +54,13 @@ import {requireAnchor} from "@/utils/requireAnchor";
 
   // Build the sorting row UI and bind drag-and-drop behavior.
   function attachRowSorter(): void {
-    const tbody: HTMLTableSectionElement | null = document.querySelector(
-      anchor("rubricTableBody")
-    );
+    const tbody = findAnchor<HTMLTableSectionElement>("rubricTableBody");
     if (!tbody) {
       return;
     }
 
     // Insert the "Sort" header if missing.
-    const thead: HTMLTableSectionElement | null = document.querySelector(
-      anchor("rubricTableHead")
-    );
+    const thead = findAnchor<HTMLTableSectionElement>("rubricTableHead");
     if (thead) {
       const headerRow: HTMLTableRowElement | null = thead.querySelector("tr");
       if (headerRow && !headerRow.querySelector(".rubric-sort-header")) {
@@ -158,7 +150,7 @@ import {requireAnchor} from "@/utils/requireAnchor";
   }
 
   // Use event delegation on the stable parent (#rubrics) for the update and cancel buttons.
-  const rubricsContainer: HTMLElement | null = document.querySelector<HTMLElement>(anchor("rubricsRoot"));
+  const rubricsContainer = findAnchor<HTMLElement>("rubricsRoot");
   if (rubricsContainer) {
     rubricsContainer.addEventListener("click", function (e: Event): void {
       let target = e.target as HTMLElement | null;
@@ -222,7 +214,7 @@ import {requireAnchor} from "@/utils/requireAnchor";
     const observer = new MutationObserver(() => {
       if (attached) return;
       console.log("MutationObserver running");
-      const criterionBtn = document.querySelector(anchor("rubricCriterionSaveButton"));
+      const criterionBtn = findAnchor("rubricCriterionSaveButton");
       if (criterionBtn && !criterionBtn.hasAttribute("data-rubric-organize-listener")) {
         console.log("criterionBtn detected");
         criterionBtn.addEventListener("click", () => {

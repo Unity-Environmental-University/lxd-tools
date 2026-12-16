@@ -2,13 +2,13 @@ import {ImportButton} from "@/ui/syllabus/ImportButton";
 import {SyncUndoBanner} from "@/ui/syllabus/SyncUndoBanner";
 import {loadSnapshot} from "@publish/fixesAndUpdates/validations/syllabusUndo";
 import ReactDOM from "react-dom/client";
-import {anchor} from "@/canvasAnchors";
+import {findAnchor, findAnchors} from "@/canvasAnchors";
 
 // If Syllabus Sync was run on this course recently (from this browser), show the banner to review and undo it
 function addSyncUndoBanner() {
     const courseId = Number(location.pathname.match(/\/courses\/(\d+)/)?.[1]);
     if (!courseId || !loadSnapshot(courseId)) return;
-    const container = document.querySelector(anchor("syllabusPageContent")) ?? document.body;
+    const container = findAnchor("syllabusPageContent") ?? document.body;
     const rootDiv = document.createElement("div");
     container.prepend(rootDiv);
     ReactDOM.createRoot(rootDiv).render(<SyncUndoBanner courseId={courseId} variant="page" />);
@@ -49,7 +49,7 @@ export function main() {
     // use that wording in the syllabus - in that case the custom import button
     // should appear at top of page and accept a string indicating what text to
     // look for in syllabus.
-    const location = Array.from(document.querySelectorAll(anchor("syllabusContentBlock")))
+    const location = Array.from(findAnchors("syllabusContentBlock"))
         .find(h3 => h3.textContent?.includes("Week 1 Learning Materials")); // TODO I re-use this little snippet a lot - make a func?
     if (location){
         console.log("adding import button to syllabus")

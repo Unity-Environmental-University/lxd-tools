@@ -9,7 +9,7 @@ import {
     addSectionsButton
 } from "@/ui/course/addButtons";
 import {getSingleCourse} from "@ueu/ueu-canvas/course";
-import {anchor} from "@/canvasAnchors";
+import {findAnchor} from "@/canvasAnchors";
 
 export async function main() {
 	const currentCourse = await Course.getFromUrl(document.documentURI);
@@ -25,7 +25,7 @@ export async function main() {
 	}
 
 	if (!currentCourse) return;
-	const header: HTMLElement | null = document.querySelector(anchor("courseHeaderButtons"));
+	const header = findAnchor<HTMLElement>("courseHeaderButtons");
     if (!header) return;
 
     await addDevButton(header, currentCourse);
@@ -48,7 +48,7 @@ export async function main() {
         await addOpenAllLinksButton(header, currentContentItem);
         addHighlightBigImageResizer(currentContentItem);
     }
-    const homeTileHost = document.querySelector(anchor("homeTileHost"));
+    const homeTileHost = findAnchor("homeTileHost");
 
     if (homeTileHost) {
         const buttonHolder = document.createElement('div');
