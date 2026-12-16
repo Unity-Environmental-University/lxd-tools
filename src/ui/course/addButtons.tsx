@@ -12,6 +12,7 @@ import {getContentKindFromUrl} from "@ueu/ueu-canvas/content/determineContent";
 import {RubricButton} from "@/ui/course/RubricButton";
 import DiscussionKind from "@ueu/ueu-canvas/content/discussions/DiscussionKind";
 import AssignmentKind from "@ueu/ueu-canvas/content/assignments/AssignmentKind";
+import {anchor} from "@/canvasAnchors";
 
 export function addHomeTileButton(el: HTMLElement, course: Course) {
     const root = document.createElement("div")
@@ -88,7 +89,7 @@ function openContentExternalLinks(contentItem: BaseContentItem) {
 
 
 export function addHighlightBigImageResizer(currentContentItem: BaseContentItem) {
-    const bannerImageContainer = document.querySelector<HTMLDivElement>('div.cbt-banner-image');
+    const bannerImageContainer = document.querySelector<HTMLDivElement>(anchor("bannerImage"));
     if (!bannerImageContainer) return;
     const image = bannerImageContainer.querySelector('img')
     if (!image) return;

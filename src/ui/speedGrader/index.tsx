@@ -3,10 +3,12 @@
 import ExportApp from "./ExportApp"
 import ReactDOM from "react-dom/client";
 import React from "react";
+import {anchor} from "@/canvasAnchors";
+import {requireAnchor} from "@/utils/requireAnchor";
 
 // SpeedGrader is a React app that builds its header after document_end, and its
 // class names are hashed, so we anchor on the stable data-testid and wait for it.
-const CONTAINER_SELECTOR = '[data-testid="stats-container"]';
+const CONTAINER_SELECTOR = anchor("speedGraderStats");
 const MOUNT_TIMEOUT_MS = 30_000;
 
 const root = document.createElement("span")
@@ -41,8 +43,6 @@ const observer = new MutationObserver(() => {
 });
 observer.observe(document.body, {childList: true, subtree: true});
 
-setTimeout(() => {
-    if (!rendered) {
-        console.warn(`LXD Tools: SpeedGrader header (${CONTAINER_SELECTOR}) not found; export buttons not shown.`);
-    }
-}, MOUNT_TIMEOUT_MS);
+// Reports (console + extension storage) if the header never shows up; attach() itself is
+// driven by the observer above.
+void requireAnchor("speedGraderStats", {timeoutMs: MOUNT_TIMEOUT_MS});

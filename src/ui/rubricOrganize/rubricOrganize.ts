@@ -14,6 +14,9 @@
  * OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
  */
 
+import {anchor} from "@/canvasAnchors";
+import {requireAnchor} from "@/utils/requireAnchor";
+
 // ==UserScript==
 // @include     https://*.instructure.com/courses/*/rubrics/*
 // ==/UserScript==
@@ -26,16 +29,19 @@
     return;
   }
 
+  // Reports if Canvas no longer renders the rubrics container; the logic below does not wait for it.
+  void requireAnchor("rubricsRoot");
+
   // Start the edit mode detection.
   waitForEdit();
 
   // Use MutationObserver to detect when edit mode is entered.
   function waitForEdit(mutations?: MutationRecord[], observer?: MutationObserver): void {
-    const parent: HTMLElement | null = document.getElementById("rubrics");
+    const parent: HTMLElement | null = document.querySelector<HTMLElement>(anchor("rubricsRoot"));
     if (!parent) {
       return;
     }
-    const el: Element | null = parent.querySelector(".rubric_container.rubric.editing");
+    const el: Element | null = parent.querySelector(anchor("rubricEditing"));
     if (!el) {
       if (observer === undefined) {
         const obs: MutationObserver = new MutationObserver(waitForEdit);
@@ -53,7 +59,7 @@
   // Build the sorting row UI and bind drag-and-drop behavior.
   function attachRowSorter(): void {
     const tbody: HTMLTableSectionElement | null = document.querySelector(
-      ".rubric_container.rubric.editing .rubric_table tbody"
+      anchor("rubricTableBody")
     );
     if (!tbody) {
       return;
@@ -61,7 +67,7 @@
 
     // Insert the "Sort" header if missing.
     const thead: HTMLTableSectionElement | null = document.querySelector(
-      ".rubric_container.rubric.editing .rubric_table thead"
+      anchor("rubricTableHead")
     );
     if (thead) {
       const headerRow: HTMLTableRowElement | null = thead.querySelector("tr");
@@ -152,17 +158,17 @@
   }
 
   // Use event delegation on the stable parent (#rubrics) for the update and cancel buttons.
-  const rubricsContainer: HTMLElement | null = document.getElementById("rubrics");
+  const rubricsContainer: HTMLElement | null = document.querySelector<HTMLElement>(anchor("rubricsRoot"));
   if (rubricsContainer) {
     rubricsContainer.addEventListener("click", function (e: Event): void {
       let target = e.target as HTMLElement | null;
       while (target && target !== this) {
-        if (target.matches(".save_button")) {
+        if (target.matches(anchor("rubricSaveButton"))) {
           e.stopPropagation();
           handleUpdateClick();
           break;
         }
-        if (target.matches(".cancel_button")) {
+        if (target.matches(anchor("rubricCancelButton"))) {
           e.stopPropagation();
           handleCancelClick();
           break;
@@ -175,21 +181,21 @@
   // The update handler cleans the sorting UI and then reengages edit detection.
   function handleUpdateClick(): void {
     const sortBtns: NodeListOf<HTMLElement> = document.querySelectorAll(
-      ".rubric_container.rubric.editing .rubric_table .rubric-move-btns"
+      `${anchor("rubricTable")} .rubric-move-btns`
     );
     sortBtns.forEach((btnCell) => {
       btnCell.remove();
     });
 
     const sortHeaders: NodeListOf<HTMLElement> = document.querySelectorAll(
-      ".rubric_container.rubric.editing .rubric_table thead .rubric-sort-header"
+      `${anchor("rubricTableHead")} .rubric-sort-header`
     );
     sortHeaders.forEach((th) => {
       th.remove();
     });
 
     const currTbody: HTMLTableSectionElement | null = document.querySelector(
-      ".rubric_container.rubric.editing .rubric_table tbody"
+      anchor("rubricTableBody")
     );
     if (currTbody) {
       Array.from(currTbody.rows).forEach((row: HTMLTableRowElement) => {
@@ -216,7 +222,7 @@
     const observer = new MutationObserver(() => {
       if (attached) return;
       console.log("MutationObserver running");
-      const criterionBtn = document.querySelector(".btn.save_button.btn-primary");
+      const criterionBtn = document.querySelector(anchor("rubricCriterionSaveButton"));
       if (criterionBtn && !criterionBtn.hasAttribute("data-rubric-organize-listener")) {
         console.log("criterionBtn detected");
         criterionBtn.addEventListener("click", () => {

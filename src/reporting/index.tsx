@@ -4,9 +4,9 @@ import {ReportingApp} from "@/reporting/ReportingApp";
 import {persistor, reportingStore} from "@/reporting/data/reportingStore";
 import {Provider} from "react-redux";
 import { PersistGate } from 'redux-persist/integration/react';
-const leftSide = document.body.querySelector("#left-side #section-tabs")
-
- if(leftSide) {
+import {requireAnchor} from "@/utils/requireAnchor";
+void requireAnchor("courseNavTabs").then((leftSide) => {
+    if (!leftSide) return;
     const root = document.createElement("li")
     leftSide.insertAdjacentElement("afterbegin", root);
     const rootDiv = ReactDOM.createRoot(root);
@@ -19,8 +19,7 @@ const leftSide = document.body.querySelector("#left-side #section-tabs")
             </Provider>
         </React.StrictMode>
     );
-
- }
+});
 
 
 

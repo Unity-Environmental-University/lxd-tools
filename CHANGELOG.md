@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- If Canvas changes a page in a way that stops LXD Tools from adding its buttons, a notice now appears in the corner of the page. It explains what happened, has a "Copy details" button, and asks you to send the details to Learning Technology.
+
 ### Changed
 
 - The SpeedGrader export buttons are now smaller and sit to the left of the "Graded" count. On narrow windows (1350px or less) they stack vertically.
@@ -17,6 +19,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The SpeedGrader export buttons appear again. Canvas changed the SpeedGrader header, so the extension could no longer find where to put them; it now waits for the header to load and re-adds the buttons if Canvas redraws it.
 
 ### Internal
+
+- Added `src/canvasAnchors.ts`, a single list of the Canvas page elements the extension attaches to, with the page each one lives on and a note on why. The course, module, syllabus, rubric, publish, reporting and SpeedGrader code now read their selectors from it, so a Canvas change has one place to fix. Pages now wait for those elements to appear, and if one that should always be there never shows up, the extension logs a console error and records it in extension storage.
 
 ## 3.3.3
 
