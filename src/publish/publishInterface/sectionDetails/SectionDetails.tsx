@@ -1,5 +1,5 @@
 import React, {useState} from "react";
-import { readProfileFromPage, renderProfileVerified } from "@publish/fixesAndUpdates/profileRenderer";
+import { readTargetProfile, renderProfileVerified } from "@publish/fixesAndUpdates/profileRenderer";
 import { ProfileWriteWarning } from "../ProfileWriteWarning";
 import { findProfilePageSlug, getProfilePage, ProfilePageResult, restrictBlueprintPage } from "@publish/fixesAndUpdates/courseDataStore";
 import {IModuleData, IUserData} from '@ueu/ueu-canvas/canvasDataDefs';
@@ -51,15 +51,13 @@ export function SectionDetails({
             setProfileResolution(null);
             return;
         }
-        // Resolved from the blueprint, not the section: the section's own copy
-        // shares the slug but has a different page_id, and blueprint locking
-        // (restrictBlueprintPage) only accepts the blueprint's own page_id.
+        // Check the section layout while retaining the blueprint page ID for locking.
         const result = await findProfilePageSlug(blueprintCourse.id, undefined, section.id);
         setProfileResolution(result);
         if (result.status === "found") {
             const targetPage = await getProfilePage(section.id, result.slug);
             if (targetPage) {
-                setTargetPageProfile(readProfileFromPage(targetPage.body));
+                setTargetPageProfile(readTargetProfile(targetPage.body));
             }
         }
     }

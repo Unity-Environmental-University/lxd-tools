@@ -1,5 +1,4 @@
-import { hasDataProfileAttributes } from "./profileRenderer";
-import { parseHtmlInert } from "@/utils/html";
+import { canReceiveProfile } from "./profileRenderer";
 import { create } from "zustand";
 import { Course } from "@ueu/ueu-canvas/course/Course";
 import { Page } from "@ueu/ueu-canvas/content/pages/Page";
@@ -129,14 +128,6 @@ export type ProfilePageResult =
   | { status: "none" }
   | { status: "ambiguous"; candidates: string[] };
 
-function hasBioSlot(page: Page): boolean {
-  const root = parseHtmlInert(page.body ?? "");
-  if (root.querySelector("[data-profile-bio]")) return true;
-  if (hasDataProfileAttributes(page.body ?? "")) return false;
-  const heading = Array.from(root.querySelectorAll("h2")).find((h) => /meet your instructor/i.test(h.textContent ?? ""));
-  return !!heading?.nextElementSibling?.querySelector(".cbt-instructor-bio, p");
-}
-
 /**
  * Scan a blueprint's pages to find which page slug carries profile data attributes.
  *
@@ -163,7 +154,7 @@ export async function findProfilePageSlug(
     for (const group of [dedicated, other, homes]) {
       const usable = group.filter((page) => {
         const target = bySlug.get((page.rawData as IPageData).url);
-        return target && hasBioSlot(target);
+        return target && canReceiveProfile(target.body ?? "");
       });
       if (usable.length > 1) {
         return { status: "ambiguous", candidates: usable.map((page) => (page.rawData as IPageData).url) };

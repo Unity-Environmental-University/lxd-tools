@@ -121,7 +121,7 @@ describe("findProfilePageSlug", () => {
     ["unity", true, "home", 51],
   ] as const)("resolves the legacy page on %s with instructor layout %s", async (site, hasLayout, slug, blueprintPageId) => {
     mockCourseWithPages(2005, [
-      makePage({ url: "home", title: "Home", front_page: true, page_id: 51, body: '<div data-profile-bio></div>' }),
+      makePage({ url: "home", title: "Home", front_page: true, page_id: 51, body: '<h2 data-profile-name></h2><div data-profile-bio></div>' }),
       makePage({
         url: "meet-your-instructor", title: "Meet Your Instructor", page_id: 53,
         body: hasLayout
@@ -133,9 +133,22 @@ describe("findProfilePageSlug", () => {
       .toEqual({ status: "found", slug, blueprintPageId });
   });
 
+  it.each([
+    "<div data-profile-bio></div>",
+    "<h2>Meet Your Instructor!</h2><div><p>Office hours</p><a>Policies</a></div>",
+    "<h2>Meet Your Instructor!</h2><div><p>Instructor bio coming soon!</p><p>Instructor bio coming soon!</p></div>",
+  ])("uses Home when the dedicated page cannot safely receive a profile: %s", async (body) => {
+    mockCourseWithPages(2010, [
+      makePage({ url: "meet-your-instructor", title: "Instructor", body }),
+      makePage({ url: "home", title: "Home", page_id: 21, body: "<h2 data-profile-name></h2><div data-profile-bio></div>" }),
+    ]);
+    expect(await findProfilePageSlug(2010, "https://careeredge.instructure.com"))
+      .toEqual({ status: "found", slug: "home", blueprintPageId: 21 });
+  });
+
   it("uses the section layout and the matching blueprint ID for the CE backup", async () => {
     const site = "https://careeredge.instructure.com";
-    const home = makePage({ url: "home", title: "Home", page_id: 12, body: "<div data-profile-bio></div>" });
+    const home = makePage({ url: "home", title: "Home", page_id: 12, body: "<h2 data-profile-name></h2><div data-profile-bio></div>" });
     const primary = makePage({ ...home, url: "meet-your-instructor", page_id: 13 });
     mockCourseWithPages(2006, [home, primary]);
     expect(await findProfilePageSlug(2006, site)).toMatchObject({ slug: primary.url, blueprintPageId: 13 });
