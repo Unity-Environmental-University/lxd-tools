@@ -1,3 +1,4 @@
+import { DEFAULT_INSTANCES } from "../../../canvasInstances";
 import { useCourseDataStore, findProfilePageSlug, getProfilePage } from "../courseDataStore";
 import { Page } from "@ueu/ueu-canvas/content/pages/Page";
 import { Course } from "@ueu/ueu-canvas/course/Course";
@@ -113,13 +114,16 @@ describe("useCourseDataStore", () => {
   });
 });
 
-describe("findProfilePageSlug", () => {
+const profileOrigins = new Set([
+  ...Object.values(DEFAULT_INSTANCES).map(({ origin }) => origin),
+  "https://careeredge.test.instructure.com",
+]);
+
+describe.each(Array.from(profileOrigins))("findProfilePageSlug on %s", (site) => {
   it.each([
-    ["careeredge", true, "meet-your-instructor", 53],
-    ["careeredge.test", true, "meet-your-instructor", 53],
-    ["careeredge", false, "home", 51],
-    ["unity", true, "home", 51],
-  ] as const)("resolves the legacy page on %s with instructor layout %s", async (site, hasLayout, slug, blueprintPageId) => {
+    [true, "meet-your-instructor", 53],
+    [false, "home", 51],
+  ] as const)("resolves the legacy page with instructor layout %s", async (hasLayout, slug, blueprintPageId) => {
     mockCourseWithPages(2005, [
       makePage({ url: "home", title: "Home", front_page: true, page_id: 51, body: '<h2 data-profile-name></h2><div data-profile-bio></div>' }),
       makePage({
@@ -129,7 +133,7 @@ describe("findProfilePageSlug", () => {
           : "<h2>Meet Your Instructor!</h2>",
       }),
     ]);
-    expect(await findProfilePageSlug(2005, "https://" + site + ".instructure.com"))
+    expect(await findProfilePageSlug(2005, site))
       .toEqual({ status: "found", slug, blueprintPageId });
   });
 
@@ -142,12 +146,11 @@ describe("findProfilePageSlug", () => {
       makePage({ url: "meet-your-instructor", title: "Instructor", body }),
       makePage({ url: "home", title: "Home", page_id: 21, body: "<h2 data-profile-name></h2><div data-profile-bio></div>" }),
     ]);
-    expect(await findProfilePageSlug(2010, "https://careeredge.instructure.com"))
+    expect(await findProfilePageSlug(2010, site))
       .toEqual({ status: "found", slug: "home", blueprintPageId: 21 });
   });
 
-  it("uses the section layout and the matching blueprint ID for the CE backup", async () => {
-    const site = "https://careeredge.instructure.com";
+  it("uses the section layout and matching blueprint ID", async () => {
     const home = makePage({ url: "home", title: "Home", page_id: 12, body: "<h2 data-profile-name></h2><div data-profile-bio></div>" });
     const primary = makePage({ ...home, url: "meet-your-instructor", page_id: 13 });
     mockCourseWithPages(2006, [home, primary]);
@@ -170,35 +173,38 @@ describe("findProfilePageSlug", () => {
     ];
     mockCourseWithPages(2001, pages);
 
-    const result = await findProfilePageSlug(2001);
+    const result = await findProfilePageSlug(2001, site);
     expect(result).toEqual({ status: "found", slug: "meet-your-instructor", blueprintPageId: 555 });
   });
 
   it("falls back to front page when no page has data-profile attributes", async () => {
     const pages = [
-      makePage({ url: "front", title: "Front Page", front_page: true, page_id: 25101, body: "<h2>Welcome</h2>" }),
+      makePage({ url: "front", title: "Front Page", front_page: true, page_id: 25101, body: "<h2>Meet Your Instructor!</h2><div><p>Instructor bio coming soon!</p></div>" }),
       makePage({ url: "other", title: "Other Page", body: "<p>Nothing here</p>" }),
     ];
     mockCourseWithPages(2002, pages);
 
-    const result = await findProfilePageSlug(2002);
+    const result = await findProfilePageSlug(2002, site);
     expect(result).toEqual({ status: "found", slug: "front", blueprintPageId: 25101 });
   });
 
-  it("reports \"ambiguous\" when more than one page has data-profile attributes", async () => {
-    const pages = [
-      makePage({ url: "meet-your-instructor", title: "A", body: "<div data-profile-name>Name</div>" }),
-      makePage({ url: "team", title: "B", body: "<div data-profile-bio>Bio</div>" }),
-    ];
-    mockCourseWithPages(2004, pages);
-
-    const result = await findProfilePageSlug(2004);
-    expect(result).toEqual({ status: "ambiguous", candidates: ["meet-your-instructor", "team"] });
+  it("rejects duplicate layouts regardless of slug", async () => {
+    const body = "<div data-profile-name>Name</div><div data-profile-bio>Bio</div>";
+    const first = makePage({ url: "meet-your-instructor", title: "Instructor", body });
+    const copy = makePage({ url: "faculty-2", title: "Instructor", body, page_id: 77 });
+    mockCourseWithPages(2004, [first, copy, makePage({ url: "home", title: "Home", body })]);
+    expect(await findProfilePageSlug(2004, site)).toEqual({
+      status: "ambiguous", candidates: ["meet-your-instructor", "faculty-2"],
+    });
+    mockCourseWithPages(2009, [{ ...first, body: "<p>Welcome</p>" }, copy]);
+    expect(await findProfilePageSlug(2004, site, 2009)).toEqual({
+      status: "found", slug: "faculty-2", blueprintPageId: 77,
+    });
   });
 
   it("reports \"none\" when there are no pages at all", async () => {
     mockCourseWithPages(2003, []);
-    const result = await findProfilePageSlug(2003);
+    const result = await findProfilePageSlug(2003, site);
     expect(result).toEqual({ status: "none" });
   });
 });
