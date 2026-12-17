@@ -24,7 +24,7 @@ describe('addHighlightBigImageResizer', () => {
         jest.clearAllMocks();
     });
 
-    it('adds the resizer if the banner image width is greater than 2000', () => {
+    it('adds the resizer if the banner image width is greater than 2000', async () => {
         const bannerImageContainer = document.createElement('div');
         bannerImageContainer.classList.add('cbt-banner-image');
         const img = document.createElement('img');
@@ -34,7 +34,7 @@ describe('addHighlightBigImageResizer', () => {
         bannerImageContainer.appendChild(img);
         document.body.appendChild(bannerImageContainer);
 
-        addHighlightBigImageResizer(currentContentItem);
+        await addHighlightBigImageResizer(currentContentItem);
 
         const notificationDiv = bannerImageContainer.parentElement!.lastChild as HTMLElement;
         expect(notificationDiv).toBeInTheDocument();
@@ -52,7 +52,7 @@ describe('addHighlightBigImageResizer', () => {
         );
     });
 
-    it('does not add the resizer if the banner image width is less than or equal to 2000', () => {
+    it('does not add the resizer if the banner image width is less than or equal to 2000', async () => {
         const bannerImageContainer = document.createElement('div');
         bannerImageContainer.classList.add('cbt-banner-image');
         const img = document.createElement('img');
@@ -62,21 +62,21 @@ describe('addHighlightBigImageResizer', () => {
         bannerImageContainer.appendChild(img);
         document.body.appendChild(bannerImageContainer);
 
-        addHighlightBigImageResizer(currentContentItem);
+        await addHighlightBigImageResizer(currentContentItem);
         expect(ReactDOM.createRoot).not.toHaveBeenCalled();
     });
 
-    it('does not add the resizer if there is no banner image', () => {
+    it('does not add the resizer if there is no banner image', async () => {
         const bannerImageContainer = document.createElement('div');
         bannerImageContainer.classList.add('cbt-banner-image');
         document.body.appendChild(bannerImageContainer);
 
-        addHighlightBigImageResizer(currentContentItem);
+        await addHighlightBigImageResizer(currentContentItem);
         expect(ReactDOM.createRoot).not.toHaveBeenCalled();
     });
 
-    it('does not add the resizer if there is no banner image container', () => {
-        addHighlightBigImageResizer(currentContentItem);
+    it('does not add the resizer if there is no banner image container', async () => {
+        await addHighlightBigImageResizer(currentContentItem);
         expect(ReactDOM.createRoot).not.toHaveBeenCalled();
     });
 });

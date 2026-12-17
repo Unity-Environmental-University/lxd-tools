@@ -14,9 +14,11 @@
  *  - `unity-content`: the element comes from our own course templates/custom theme, not Canvas.
  */
 
+import {reportMissingAnchor} from "@/canvasAnchorNotice";
+
 export interface Anchor {
     readonly selector: string;
-    /** Where it is expected to appear, as a Canvas path pattern (`*` is one segment, `**` any number). Shown in the console when a lookup misses. */
+    /** Where it is expected to appear, as comma-separated Canvas path patterns (`*` is one segment, `**` any number). A pattern starting with `!` excludes matching paths. Shown in the console when a lookup misses. */
     readonly page: string;
     readonly owner: "canvas" | "unity-content";
     /** Which part of the extension needs it. */
@@ -33,7 +35,7 @@ export const ANCHORS = {
     // --- Course pages ---------------------------------------------------------------------------
     courseHeaderButtons: {
         selector: ".right-of-crumbs",
-        page: "/courses/**",
+        page: "/courses/**, !/courses/*/gradebook/speed_grader",
         owner: "canvas",
         feature: "course header buttons (dev, blueprint, sections, rubrics, open links)",
         note: "Container to the right of the breadcrumbs. Every course page button mounts here. Not present on SpeedGrader, which has its own header.",
@@ -68,10 +70,10 @@ export const ANCHORS = {
     },
     pagesNavLink: {
         selector: '[aria-label="Pages. Disabled. Not visible to students"]',
-        page: "/courses/**",
+        page: "/courses/**, !/courses/*/gradebook/speed_grader",
         owner: "canvas",
         feature: "pageFixes (repoint the Pages link)",
-        note: "Matches the exact accessible label, so a wording change in Canvas breaks it.",
+        note: "Matches the exact accessible label, so a wording change in Canvas breaks it. Not present on SpeedGrader, which has no course navigation.",
     },
 
     // --- Unity course template content ----------------------------------------------------------
@@ -91,10 +93,10 @@ export const ANCHORS = {
     },
     bannerImage: {
         selector: "div.cbt-banner-image",
-        page: "/courses/*",
+        page: "/courses/*, /courses/*/pages/*, /courses/*/assignments/*, /courses/*/discussion_topics/*",
         owner: "unity-content",
         feature: "banner image resizer",
-        note: "Banner container in the course home page template. Home page only.",
+        note: "Banner container in the course home page, wiki page, assignment and discussion templates.",
     },
 
     // --- Syllabus -------------------------------------------------------------------------------
@@ -191,27 +193,76 @@ export function anchor(id: AnchorId): string {
 
 const logged = new Set<AnchorId>();
 
-/** Console error for a missing anchor, once per page load per anchor so observers don't spam. */
+/** Whether a path fits an anchor's comma-separated page patterns (`*` is one segment, `**` any number, `!` excludes). */
+export function pageMatches(pattern: string, path: string = location.pathname): boolean {
+    const clean = path.replace(/\/+$/, "") || "/";
+    const fits = (part: string) => {
+        const source = part.trim().replace(/\/+$/, "")
+            .split("/")
+            .map((seg) => (seg === "**" ? ".*" : seg === "*" ? "[^/]+" : seg.replace(/[.+?^${}()|[\]\\]/g, "\\$&")))
+            .join("/");
+        return new RegExp(`^${source}$`).test(clean);
+    };
+    const parts = pattern.split(",").map((part) => part.trim());
+    const excluded = parts.some((part) => part.startsWith("!") && fits(part.slice(1)));
+    return !excluded && parts.some((part) => !part.startsWith("!") && fits(part));
+}
+
+/**
+ * Console warning and on-page notice for a missing anchor, once per page load per anchor so observers don't spam.
+ * Stays quiet on pages the anchor was never expected on: missing there is normal, not drift.
+ */
 function logMissing(id: AnchorId): void {
     if (logged.has(id)) return;
+    const {selector, page, feature, owner} = ANCHORS[id];
+    if (!pageMatches(page)) return;
     logged.add(id);
-    const {selector, page, feature} = ANCHORS[id];
-    console.error(
+    console.warn(
         `LXD Tools: anchor "${id}" (${selector}) was not found on ${location.pathname}. `
         + `Expected on: ${page}. Affects: ${feature}.`,
     );
+    reportMissingAnchor({id, selector, page, feature, owner});
 }
 
-/** Look up an anchor's element. Logs a console error if it is not there. */
+/** Look up an anchor's element right now. Logs a console warning if it is not there on a page that should have it. */
 export function findAnchor<T extends Element = Element>(id: AnchorId, root: ParentNode = document): T | null {
     const found = root.querySelector<T>(ANCHORS[id].selector);
     if (!found) logMissing(id);
     return found;
 }
 
-/** Look up every element for an anchor. Logs a console error if there are none. */
+/** Look up every element for an anchor. Logs a console warning if there are none on a page that should have them. */
 export function findAnchors<T extends Element = Element>(id: AnchorId, root: ParentNode = document): NodeListOf<T> {
     const found = root.querySelectorAll<T>(ANCHORS[id].selector);
     if (found.length === 0) logMissing(id);
     return found;
+}
+
+/**
+ * Like `findAnchor`, but for elements Canvas renders after the extension starts (page content, tiles).
+ * Resolves as soon as the element shows up, and only logs if it never does within `timeoutMs`.
+ * Resolves immediately, without waiting or logging, on pages the anchor is not expected on.
+ */
+export function waitForAnchor<T extends Element = Element>(
+    id: AnchorId,
+    {root = document, timeoutMs = 10_000}: {root?: Document | Element; timeoutMs?: number} = {},
+): Promise<T | null> {
+    const {selector, page} = ANCHORS[id];
+    const now = root.querySelector<T>(selector);
+    if (now || !pageMatches(page)) return Promise.resolve(now);
+
+    return new Promise((resolve) => {
+        const finish = (el: T | null) => {
+            observer.disconnect();
+            clearTimeout(timer);
+            if (!el) logMissing(id);
+            resolve(el);
+        };
+        const observer = new MutationObserver(() => {
+            const el = root.querySelector<T>(selector);
+            if (el) finish(el);
+        });
+        const timer = setTimeout(() => finish(root.querySelector<T>(selector)), timeoutMs);
+        observer.observe(root, {childList: true, subtree: true});
+    });
 }
