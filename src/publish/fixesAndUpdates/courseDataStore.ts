@@ -125,14 +125,19 @@ export async function findProfilePageSlug(
   const pages = await useCourseDataStore.getState().getPages(blueprintCourseId, instance);
 
   const targets = sectionId === undefined ? pages : await useCourseDataStore.getState().getPages(sectionId, instance);
-  // A slug must identify the same page during discovery and the later lookup.
-  const bySlug = new Map<string, Page>();
+  // Check each course separately. The slug must identify both the lock and the write target.
   const duplicates = new Set<string>();
-  for (const target of targets) {
-    const slug = (target.rawData as IPageData).url;
-    if (bySlug.has(slug)) duplicates.add(slug);
-    else bySlug.set(slug, target);
+  function indexPages(coursePages: Page[]) {
+    const index = new Map<string, Page>();
+    for (const page of coursePages) {
+      const slug = (page.rawData as IPageData).url;
+      if (index.has(slug)) duplicates.add(slug);
+      else index.set(slug, page);
+    }
+    return index;
   }
+  const blueprint = indexPages(pages);
+  const bySlug = targets === pages ? blueprint : indexPages(targets);
   if (duplicates.size) return { status: "ambiguous", candidates: Array.from(duplicates) };
 
   const usable = pages.map((page) => page.rawData as IPageData).filter(({ url }) => {

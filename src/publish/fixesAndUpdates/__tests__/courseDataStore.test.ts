@@ -188,6 +188,18 @@ describe.each(Array.from(profileOrigins))("findProfilePageSlug on %s", (site) =>
     expect(result).toEqual({ status: "found", slug: "front", blueprintPageId: 25101 });
   });
 
+  it("rejects duplicate blueprint slugs even when only one copy is the front page", async () => {
+    const body = "<div data-profile-name></div><div data-profile-bio></div>";
+    const page = makePage({ url: "faculty", title: "Faculty", body, page_id: 30 });
+    mockCourseWithPages(2013, [page, { ...page, page_id: 31, front_page: true }]);
+    await useCourseDataStore.getState().getPages(2013, site);
+    mockCourseWithPages(2014, [{ ...page, page_id: 40 }]);
+
+    expect(await findProfilePageSlug(2013, site, 2014)).toEqual({
+      status: "ambiguous", candidates: ["faculty"],
+    });
+  });
+
   it.each([true, false])("rejects duplicate section slugs before Home fallback (usable first: %s)", async (usableFirst) => {
     const body = "<div data-profile-name></div><div data-profile-bio></div>";
     const primary = makePage({ url: "faculty", title: "Faculty", body, page_id: 10 });
