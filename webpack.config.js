@@ -41,7 +41,6 @@ const entry = {
   "js/ui/module": "./src/ui/module",
   "js/ui/syllabus": "./src/ui/syllabus",
 
-  "js/rubricOrganize": "./src/ui/rubricOrganize/rubricOrganize.ts",
 };
 
 // Entries that the manifest injects as content scripts. Only these share vendor chunks: "js/content" is injected
