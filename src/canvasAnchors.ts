@@ -27,10 +27,6 @@ export interface Anchor {
     readonly note: string;
 }
 
-// Rubric editor pieces are nested, so build the longer selectors from the shorter ones.
-const RUBRIC_EDITING = ".rubric_container.rubric.editing";
-const RUBRIC_TABLE = `${RUBRIC_EDITING} .rubric_table`;
-
 export const ANCHORS = {
     // --- Course pages ---------------------------------------------------------------------------
     courseHeaderButtons: {
@@ -113,64 +109,6 @@ export const ANCHORS = {
         owner: "unity-content",
         feature: "syllabus import button and import helpers",
         note: "Section blocks inside the syllabus body, then narrowed by their text. Every syllabus uses the standard template.",
-    },
-
-    // --- Rubrics --------------------------------------------------------------------------------
-    rubricsRoot: {
-        selector: "#rubrics",
-        page: "/courses/*/rubrics/*",
-        owner: "canvas",
-        feature: "rubric organizer",
-        note: "Stable parent we watch for the editor opening and delegate clicks from.",
-    },
-    rubricEditing: {
-        selector: RUBRIC_EDITING,
-        page: "/courses/*/rubrics/*",
-        owner: "canvas",
-        feature: "rubric organizer",
-        note: "Present only while a rubric is in edit mode; this is how we detect it.",
-    },
-    rubricTable: {
-        selector: RUBRIC_TABLE,
-        page: "/courses/*/rubrics/*",
-        owner: "canvas",
-        feature: "rubric organizer",
-        note: "Criteria table inside the open editor. Our own markup is queried relative to it.",
-    },
-    rubricTableBody: {
-        selector: `${RUBRIC_TABLE} tbody`,
-        page: "/courses/*/rubrics/*",
-        owner: "canvas",
-        feature: "rubric organizer",
-        note: "Criteria rows we make draggable.",
-    },
-    rubricTableHead: {
-        selector: `${RUBRIC_TABLE} thead`,
-        page: "/courses/*/rubrics/*",
-        owner: "canvas",
-        feature: "rubric organizer",
-        note: "Header row where the Sort column is added.",
-    },
-    rubricSaveButton: {
-        selector: ".save_button",
-        page: "/courses/*/rubrics/*",
-        owner: "canvas",
-        feature: "rubric organizer (update click)",
-        note: "Matched with element.matches() during click delegation from #rubrics.",
-    },
-    rubricCancelButton: {
-        selector: ".cancel_button",
-        page: "/courses/*/rubrics/*",
-        owner: "canvas",
-        feature: "rubric organizer (cancel click)",
-        note: "Matched with element.matches() during click delegation from #rubrics.",
-    },
-    rubricCriterionSaveButton: {
-        selector: ".btn.save_button.btn-primary",
-        page: "/courses/*/rubrics/*",
-        owner: "canvas",
-        feature: "rubric organizer (criterion dialog)",
-        note: "Primary save button in the criterion dialog; we wait for it to appear.",
     },
 
     // --- SpeedGrader ----------------------------------------------------------------------------

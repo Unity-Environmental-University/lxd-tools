@@ -10,15 +10,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Removed the rubric organize tool from rubric pages, since Canvas now offers this natively.
 - The SpeedGrader export buttons are now smaller and sit to the left of the "Graded" count. On narrow windows (1350px or less) they stack vertically.
 
 ### Fixed
 
 - The SpeedGrader export buttons appear again. Canvas changed the SpeedGrader header, so the extension could no longer find where to put them; it now waits for the header to load and re-adds the buttons if Canvas redraws it.
+- Added check to package.json scripts to quickly run all tests and checks that the push action runs.
 
 ### Internal
 
-- Added `src/canvasAnchors.ts`, a single list of the Canvas page elements the extension attaches to, with the page each one lives on and a note on why. The course, module, syllabus, rubric, publish, reporting and SpeedGrader code now read their selectors from it, and log a console error when one of those elements isn't found, so a Canvas change is easy to spot.
+- Added `src/canvasAnchors.ts`, a single list of the Canvas page elements the extension attaches to, with the page each one lives on and a note on why. The course, module, syllabus, publish, reporting and SpeedGrader code now read their selectors from it, and log a console error when one of those elements isn't found, so a Canvas change is easy to spot.
 
 ## 3.3.3
 

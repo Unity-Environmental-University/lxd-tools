@@ -86,6 +86,9 @@ other, but each must be loaded as its own unpacked extension.
 - `npm run lint` runs the flat ESLint configuration in `eslint.config.mjs`.
 - `npm run knip` runs Knip, which reports unused files, exports, and
   dependencies. Its configuration is `knip.json`.
+- `npm run check` runs tests, typecheck, lint, and Knip in sequence, stopping at the first
+  failure. It mirrors the steps in `push-test.yaml`, so run it before pushing. Keep it in
+  sync with that workflow if either changes. It does not run `npm ci` or a build.
 - `npm run build` verifies the production bundles and manifest transforms.
 
 `lint` and `typecheck` print a short "passed" message on success, so a clean run

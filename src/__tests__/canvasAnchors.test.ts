@@ -36,8 +36,8 @@ describe("findAnchor / findAnchors", () => {
         const {findAnchor: find} = await load();
         find("speedGraderStats");
         find("speedGraderStats");
-        history.pushState({}, "", "/courses/12/rubrics/3");
-        find("rubricsRoot");
+        history.pushState({}, "", "/courses/12");
+        find("homeTileImages");
         expect(errorSpy).toHaveBeenCalledTimes(2);
     });
 

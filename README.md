@@ -99,17 +99,6 @@ When viewing the Modules page of a course, the extension adds two buttons to the
 
 ---
 
-### Rubric Reordering
-
-When editing a rubric, the extension adds reordering controls to each rubric criterion row:
-
-- **↑ / ↓ buttons** to move a criterion up or down
-- **Drag and drop** rows to reorder them directly (the dragged row turns semi-transparent, and a blue border shows the drop target)
-
-The reorder controls appear when you enter edit mode and disappear when you save or cancel.
-
----
-
 ### SpeedGrader — Rubric Score Exports
 
 On the Canvas SpeedGrader page, the extension adds export buttons to the gradebook header:
