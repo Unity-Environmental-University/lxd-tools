@@ -114,6 +114,37 @@ describe("useCourseDataStore", () => {
 });
 
 describe("findProfilePageSlug", () => {
+  it.each([
+    ["careeredge", true, "meet-your-instructor", 53],
+    ["careeredge.test", true, "meet-your-instructor", 53],
+    ["careeredge", false, "home", 51],
+    ["unity", true, "home", 51],
+  ] as const)("resolves the legacy page on %s with instructor layout %s", async (site, hasLayout, slug, blueprintPageId) => {
+    mockCourseWithPages(2005, [
+      makePage({ url: "home", title: "Home", front_page: true, page_id: 51, body: '<div data-profile-bio></div>' }),
+      makePage({
+        url: "meet-your-instructor", title: "Meet Your Instructor", page_id: 53,
+        body: hasLayout
+          ? '<h2>Meet Your Instructor!</h2><div class="row"><div><img></div><div><p>Instructor bio coming soon!</p></div></div>'
+          : "<h2>Meet Your Instructor!</h2>",
+      }),
+    ]);
+    expect(await findProfilePageSlug(2005, "https://" + site + ".instructure.com"))
+      .toEqual({ status: "found", slug, blueprintPageId });
+  });
+
+  it("uses the section layout and the matching blueprint ID for the CE backup", async () => {
+    const site = "https://careeredge.instructure.com";
+    const home = makePage({ url: "home", title: "Home", page_id: 12, body: "<div data-profile-bio></div>" });
+    const primary = makePage({ ...home, url: "meet-your-instructor", page_id: 13 });
+    mockCourseWithPages(2006, [home, primary]);
+    expect(await findProfilePageSlug(2006, site)).toMatchObject({ slug: primary.url, blueprintPageId: 13 });
+    mockCourseWithPages(2007, [{ ...home, page_id: 99 }]);
+    expect(await findProfilePageSlug(2006, site, 2007)).toEqual({ status: "found", slug: "home", blueprintPageId: 12 });
+    mockCourseWithPages(2008, [{ ...home, body: "<p>Welcome</p>" }]);
+    expect(await findProfilePageSlug(2006, site, 2008)).toEqual({ status: "none" });
+  });
+
   it("finds a page with data-profile attributes", async () => {
     const pages = [
       makePage({ url: "front", title: "Front Page", front_page: true }),

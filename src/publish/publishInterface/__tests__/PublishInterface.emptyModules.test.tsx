@@ -11,7 +11,7 @@ import { PublishInterface } from "../PublishInterface";
 import { IUserData } from "@ueu/ueu-canvas/canvasDataDefs";
 import { Course } from "@ueu/ueu-canvas/course/Course";
 import { SectionData } from "@ueu/ueu-canvas/courseTypes";
-import { NoOverviewModuleFoundError, getStartDateAssignments } from "@ueu/ueu-canvas/course/changeStartDate";
+import { NoAssignmentsWithDueDatesError, NoOverviewModuleFoundError, getStartDateAssignments } from "@ueu/ueu-canvas/course/changeStartDate";
 import { mockAsyncGen } from "@/__mocks__/utils";
 
 fetchMock.enableMocks();
@@ -56,6 +56,15 @@ describe("PublishInterface section load with no modules", () => {
       render(<PublishInterface course={bp} user={user} />);
     });
     await waitFor(() => expect(getStartDateAssignments).toHaveBeenCalledWith(2));
+  });
+
+  it("keeps sections available for bios without modules or dated assignments", async () => {
+    (getStartDateAssignments as jest.Mock).mockRejectedValue(new NoAssignmentsWithDueDatesError());
+    await act(async () => {
+      render(<PublishInterface course={bp} user={user} />);
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Manage Sections" }));
+    expect(await screen.findByRole("checkbox")).toBeInTheDocument();
   });
 
   it("shows an error message when a section fails to load for an unexpected reason", async () => {
