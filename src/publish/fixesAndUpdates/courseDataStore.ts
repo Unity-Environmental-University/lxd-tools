@@ -125,7 +125,16 @@ export async function findProfilePageSlug(
   const pages = await useCourseDataStore.getState().getPages(blueprintCourseId, instance);
 
   const targets = sectionId === undefined ? pages : await useCourseDataStore.getState().getPages(sectionId, instance);
-  const bySlug = new Map(targets.map((page) => [(page.rawData as IPageData).url, page]));
+  // A slug must identify the same page during discovery and the later lookup.
+  const bySlug = new Map<string, Page>();
+  const duplicates = new Set<string>();
+  for (const target of targets) {
+    const slug = (target.rawData as IPageData).url;
+    if (bySlug.has(slug)) duplicates.add(slug);
+    else bySlug.set(slug, target);
+  }
+  if (duplicates.size) return { status: "ambiguous", candidates: Array.from(duplicates) };
+
   const usable = pages.map((page) => page.rawData as IPageData).filter(({ url }) => {
     const target = bySlug.get(url);
     return target && canReceiveProfile(target.body ?? "");
