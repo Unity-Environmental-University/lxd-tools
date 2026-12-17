@@ -54,7 +54,7 @@ export function SectionDetails({
         // Resolved from the blueprint, not the section: the section's own copy
         // shares the slug but has a different page_id, and blueprint locking
         // (restrictBlueprintPage) only accepts the blueprint's own page_id.
-        const result = await findProfilePageSlug(blueprintCourse.id);
+        const result = await findProfilePageSlug(blueprintCourse.id, undefined, section.id);
         setProfileResolution(result);
         if (result.status === "found") {
             const targetPage = await getProfilePage(section.id, result.slug);

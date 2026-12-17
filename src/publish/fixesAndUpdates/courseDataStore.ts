@@ -1,3 +1,5 @@
+import { hasDataProfileAttributes } from "./profileRenderer";
+import { parseHtmlInert } from "@/utils/html";
 import { create } from "zustand";
 import { Course } from "@ueu/ueu-canvas/course/Course";
 import { Page } from "@ueu/ueu-canvas/content/pages/Page";
@@ -127,20 +129,52 @@ export type ProfilePageResult =
   | { status: "none" }
   | { status: "ambiguous"; candidates: string[] };
 
+function hasBioSlot(page: Page): boolean {
+  const root = parseHtmlInert(page.body ?? "");
+  if (root.querySelector("[data-profile-bio]")) return true;
+  if (hasDataProfileAttributes(page.body ?? "")) return false;
+  const heading = Array.from(root.querySelectorAll("h2")).find((h) => /meet your instructor/i.test(h.textContent ?? ""));
+  return !!heading?.nextElementSibling?.querySelector(".cbt-instructor-bio, p");
+}
+
 /**
  * Scan a blueprint's pages to find which page slug carries profile data attributes.
  *
- * Falls back to the home page for legacy courses that don't have explicit
- * data-attribute tags. If no tagged page is found, returns "none" rather than
- * guessing. If more than one tagged page exists, returns "ambiguous" to avoid
- * silently rendering into the wrong page.
- *
- * Call once per blueprint, then use the slug across all its sections.
+ * CE prefers Meet Your Instructor and uses Home as a backup. When a section
+ * is supplied, inspect its actual layout but retain the blueprint IDs for locks.
  */
-export async function findProfilePageSlug(blueprintCourseId: number, instance?: string): Promise<ProfilePageResult> {
+export async function findProfilePageSlug(
+  blueprintCourseId: number, instance?: string, sectionId?: number
+): Promise<ProfilePageResult> {
   const pages = await useCourseDataStore.getState().getPages(blueprintCourseId, instance);
 
   const matches = pages.filter((page) => PROFILE_DATA_ATTRS.some((attr) => (page.body ?? "").includes(attr)));
+
+  const origin = instance ?? window.location.origin;
+  if (origin === "https://careeredge.instructure.com" || origin === "https://careeredge.test.instructure.com") {
+    const candidates = sectionId === undefined ? pages : await useCourseDataStore.getState().getPages(sectionId, instance);
+    const bySlug = new Map(candidates.map((page) => [(page.rawData as IPageData).url, page]));
+    const homes = pages.filter((page) => {
+      const data = page.rawData as IPageData;
+      return data.url === "home" || data.front_page;
+    });
+    const dedicated = pages.filter((page) => (page.rawData as IPageData).url === "meet-your-instructor");
+    const other = matches.filter((page) => !homes.includes(page) && !dedicated.includes(page));
+    for (const group of [dedicated, other, homes]) {
+      const usable = group.filter((page) => {
+        const target = bySlug.get((page.rawData as IPageData).url);
+        return target && hasBioSlot(target);
+      });
+      if (usable.length > 1) {
+        return { status: "ambiguous", candidates: usable.map((page) => (page.rawData as IPageData).url) };
+      }
+      if (usable.length === 1) {
+        const data = usable[0].rawData as IPageData;
+        return { status: "found", slug: data.url, blueprintPageId: data.page_id };
+      }
+    }
+    return { status: "none" };
+  }
 
   if (matches.length === 1) {
     const rawData = matches[0].rawData as IPageData;

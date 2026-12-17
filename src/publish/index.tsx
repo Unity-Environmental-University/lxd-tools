@@ -1,7 +1,10 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import PublishApp from "./PublishApp";
-//comment for publish test
+import { setInstance } from "@ueu/ueu-canvas/instance";
+
+// Faculty Bios discovery uses this origin for its cache key and diagnostics.
+setInstance({ baseUrl: window.location.origin });
 const root = document.createElement("div");
 const courseStatusEl = document.body.querySelector("#course_status");
 const sidebarEl = document.getElementById("right-side");
