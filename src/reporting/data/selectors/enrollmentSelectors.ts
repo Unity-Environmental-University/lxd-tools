@@ -10,7 +10,7 @@ type RootReportingState = {
 
 const selectEnrollmentsById = ({enrollments}: RootReportingState) => enrollments.enrollmentsById;
 const selectEnrollmentsByCourseId = ({enrollments}: RootReportingState) =>
-    Object.values(enrollments.enrollmentsByCourseId);
+    enrollments.enrollmentsByCourseId;
 const selectEnrollmentsByUserId = ({enrollments}: RootReportingState) =>
     enrollments.enrollmentsByUserId;
 
