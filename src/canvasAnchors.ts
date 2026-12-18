@@ -131,9 +131,13 @@ export function anchor(id: AnchorId): string {
 
 const logged = new Set<AnchorId>();
 
-/** Whether a path fits an anchor's comma-separated page patterns (`*` is one segment, `**` any number, `!` excludes). */
+/** Pages no anchor is ever expected on, whatever its own `page` says. */
+const IGNORED_PAGES = "/**/theme_editor, /**/theme_editor/**";
+
+/** Whether a path fits an anchor's comma-separated page patterns (`*` is one segment, `**` any number, `!` excludes). Ignored pages (the theme editor) never match. */
 export function pageMatches(pattern: string, path: string = location.pathname): boolean {
     const clean = path.replace(/\/+$/, "") || "/";
+    if (pattern !== IGNORED_PAGES && pageMatches(IGNORED_PAGES, clean)) return false;
     const fits = (part: string) => {
         const source = part.trim().replace(/\/+$/, "")
             .split("/")

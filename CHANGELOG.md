@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- The "can't find part of this page" notice no longer appears on the theme editor.
 - Removed the rubric organize tool from rubric pages, since Canvas now offers this natively.
 - The SpeedGrader export buttons are now smaller and sit to the left of the "Graded" count. On narrow windows (1350px or less) they stack vertically.
 

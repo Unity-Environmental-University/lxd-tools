@@ -95,6 +95,11 @@ describe("findAnchor / findAnchors", () => {
         expect(pageMatches(ANCHORS.bannerImage.page, "/courses/12/modules")).toBe(false);
     });
 
+    it("never matches the theme editor", () => {
+        expect(pageMatches("/accounts/**", "/accounts/1/theme_editor")).toBe(false);
+        expect(pageMatches("/**/settings", "/accounts/self/theme_editor/")).toBe(false);
+    });
+
     it("pageMatches handles *, ** and comma-separated alternatives", () => {
         expect(pageMatches("/courses/*", "/courses/12")).toBe(true);
         expect(pageMatches("/courses/*", "/courses/12/modules")).toBe(false);
