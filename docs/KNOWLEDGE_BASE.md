@@ -68,13 +68,9 @@ On every commit, this action runs the tests, ESLint, TypeScript type checking an
 
 On every pull request, this workflow will lint, typecheck and test the code and then create a build artifact that it will comment in the pull request, this makes it easier for a user to pull the built extension and test.
 
-### Version Check
-
-Checks pull requests to main to make sure the version number in package and package-lock have been updated. This is to prevent issues in production deploys. A second version exists that skips the check if the changes are only .md, .yml, or .yaml files. This allows the documentation and workflow files to be iterated separetly from a publishes.
-
 ### Production Deploy
 
-On a merged pull request to main that has more that documentation and workflow files, the build process runs. More on the build process can be found [here](docs/BUILD_PROCESS.md).
+When a `vX.Y.Z` tag on a commit in main is pushed, the build process runs. More on the build process can be found [here](docs/BUILD_PROCESS.md).
 
 ## Tips/Tricks
 
