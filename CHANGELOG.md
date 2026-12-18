@@ -15,6 +15,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Set Bios previews the selected page and checks that the biography fits before saving. Across Canvas instances, it finds instructor pages by layout, falls back to Home when needed, and skips ambiguous matches.
+
 - Set Bios recognizes the separate Meet Your Instructor page in older Career Edge courses before falling back to Home.
 
 - Manage Sections now loads when a section has neither a module start date nor dated assignments.

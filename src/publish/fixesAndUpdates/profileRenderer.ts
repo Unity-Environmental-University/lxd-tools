@@ -201,6 +201,49 @@ export function normaliseName(text: string): string {
 		.trim();
 }
 
+// Curio falls back to replacing the first paragraph's parent if its bio slot
+// is missing or empty. Never let that fallback consume unrelated page content.
+function prepareLegacyTarget(html: string): string | null {
+	const root = parseHtmlInert(html);
+	const headings = Array.from(root.querySelectorAll("h2")).filter((h) => /meet your instructor/i.test(h.innerHTML));
+	if (headings.length !== 1) return null;
+	const block = headings[0].nextElementSibling;
+	if (!block) return null;
+	const slots = block.querySelectorAll(".cbt-instructor-bio");
+	if (slots.length > 1) return null;
+	if (slots.length === 1) {
+		if (slots[0].innerHTML) return html;
+		// A non-empty marker keeps Curio inside the explicit slot.
+		slots[0].append(root.ownerDocument.createElement("br"));
+	} else {
+		const placeholders = Array.from(block.querySelectorAll("p")).filter((p) =>
+			/^instructor bio coming soon[!.]?$/i.test(p.textContent?.trim() ?? "") && !p.querySelector("a, img, iframe")
+		);
+		if (placeholders.length !== 1) return null;
+		const slot = root.ownerDocument.createElement("div");
+		slot.className = "cbt-instructor-bio";
+		placeholders[0].replaceWith(slot);
+		slot.append(placeholders[0]);
+	}
+	return root.innerHTML;
+}
+
+export function canReceiveProfile(html: string): boolean {
+	if (!hasDataProfileAttributes(html)) return prepareLegacyTarget(html) !== null;
+	const root = parseHtmlInert(html);
+	const names = root.querySelectorAll(`[${ATTR.name}]`);
+	const bios = root.querySelectorAll(`[${ATTR.bio}]`);
+	return names.length === 1 && bios.length === 1 &&
+		!names[0].contains(bios[0]) && !bios[0].contains(names[0]);
+}
+
+/** Preview the chosen page, even when it is a legacy page separate from Home. */
+export function readTargetProfile(html: string): IProfile | null {
+	if (hasDataProfileAttributes(html)) return readProfileFromPage(html);
+	const prepared = prepareLegacyTarget(html);
+	return prepared ? getCurioPageFrontPageProfile(prepared) : null;
+}
+
 /**
  * renderProfile, but reads the result back: legacy pages throw when the
  * "Meet your instructor" section is missing and silently skip the bio and
@@ -214,7 +257,11 @@ export function renderProfileVerified(
 ): ProfileRenderResult {
 	let rendered: string;
 	try {
-		rendered = renderProfile(html, profile, courseId);
+		const target = hasDataProfileAttributes(html) ? html : prepareLegacyTarget(html);
+		if (target === null) {
+			return { ok: false, problem: "No unique instructor bio slot found. Check the bio placeholder." };
+		}
+		rendered = renderProfile(target, profile, courseId);
 	} catch {
 		return {
 			ok: false,
@@ -233,6 +280,10 @@ export function renderProfileVerified(
 			ok: false,
 			problem: `"${profile.displayName}" did not land on the page`,
 		};
+	}
+	// Both renderers can append contact details after the biography.
+	if (profile.bio && !written.bio?.startsWith(parseHtmlInert(profile.bio).innerHTML)) {
+		return { ok: false, problem: "Biography did not land on the page. Check the instructor bio placeholder." };
 	}
 	return { ok: true, html: rendered, written };
 }

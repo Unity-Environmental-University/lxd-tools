@@ -1,5 +1,4 @@
-import { hasDataProfileAttributes } from "./profileRenderer";
-import { parseHtmlInert } from "@/utils/html";
+import { canReceiveProfile } from "./profileRenderer";
 import { create } from "zustand";
 import { Course } from "@ueu/ueu-canvas/course/Course";
 import { Page } from "@ueu/ueu-canvas/content/pages/Page";
@@ -114,91 +113,45 @@ export const useCourseDataStore = create<CourseDataState>((set, get) => ({
   clear: () => set({ cache: {} }),
 }));
 
-/**
- * The data-attribute convention for profile-bearing pages.
- * A page whose body contains any of these is a profile target.
- */
-const PROFILE_DATA_ATTRS = [
-  "data-profile-name",
-  "data-profile-bio",
-  "data-profile-image",
-];
-
 export type ProfilePageResult =
   | { status: "found"; slug: string; blueprintPageId: number }
   | { status: "none" }
   | { status: "ambiguous"; candidates: string[] };
 
-function hasBioSlot(page: Page): boolean {
-  const root = parseHtmlInert(page.body ?? "");
-  if (root.querySelector("[data-profile-bio]")) return true;
-  if (hasDataProfileAttributes(page.body ?? "")) return false;
-  const heading = Array.from(root.querySelectorAll("h2")).find((h) => /meet your instructor/i.test(h.textContent ?? ""));
-  return !!heading?.nextElementSibling?.querySelector(".cbt-instructor-bio, p");
-}
-
-/**
- * Scan a blueprint's pages to find which page slug carries profile data attributes.
- *
- * CE prefers Meet Your Instructor and uses Home as a backup. When a section
- * is supplied, inspect its actual layout but retain the blueprint IDs for locks.
- */
+/** Match usable section layouts to blueprint IDs for locks. Home is a fallback. */
 export async function findProfilePageSlug(
   blueprintCourseId: number, instance?: string, sectionId?: number
 ): Promise<ProfilePageResult> {
   const pages = await useCourseDataStore.getState().getPages(blueprintCourseId, instance);
 
-  const matches = pages.filter((page) => PROFILE_DATA_ATTRS.some((attr) => (page.body ?? "").includes(attr)));
-
-  const origin = instance ?? window.location.origin;
-  if (origin === "https://careeredge.instructure.com" || origin === "https://careeredge.test.instructure.com") {
-    const candidates = sectionId === undefined ? pages : await useCourseDataStore.getState().getPages(sectionId, instance);
-    const bySlug = new Map(candidates.map((page) => [(page.rawData as IPageData).url, page]));
-    const homes = pages.filter((page) => {
-      const data = page.rawData as IPageData;
-      return data.url === "home" || data.front_page;
-    });
-    const dedicated = pages.filter((page) => (page.rawData as IPageData).url === "meet-your-instructor");
-    const other = matches.filter((page) => !homes.includes(page) && !dedicated.includes(page));
-    for (const group of [dedicated, other, homes]) {
-      const usable = group.filter((page) => {
-        const target = bySlug.get((page.rawData as IPageData).url);
-        return target && hasBioSlot(target);
-      });
-      if (usable.length > 1) {
-        return { status: "ambiguous", candidates: usable.map((page) => (page.rawData as IPageData).url) };
-      }
-      if (usable.length === 1) {
-        const data = usable[0].rawData as IPageData;
-        return { status: "found", slug: data.url, blueprintPageId: data.page_id };
-      }
+  const targets = sectionId === undefined ? pages : await useCourseDataStore.getState().getPages(sectionId, instance);
+  // Check each course separately. The slug must identify both the lock and the write target.
+  const duplicates = new Set<string>();
+  function indexPages(coursePages: Page[]) {
+    const index = new Map<string, Page>();
+    for (const page of coursePages) {
+      const slug = (page.rawData as IPageData).url;
+      if (index.has(slug)) duplicates.add(slug);
+      else index.set(slug, page);
     }
-    return { status: "none" };
+    return index;
   }
+  const blueprint = indexPages(pages);
+  const bySlug = targets === pages ? blueprint : indexPages(targets);
+  if (duplicates.size) return { status: "ambiguous", candidates: Array.from(duplicates) };
 
-  if (matches.length === 1) {
-    const rawData = matches[0].rawData as IPageData;
-    return { status: "found", slug: rawData.url, blueprintPageId: rawData.page_id };
+  const usable = pages.map((page) => page.rawData as IPageData).filter(({ url }) => {
+    const target = bySlug.get(url);
+    return target && canReceiveProfile(target.body ?? "");
+  });
+  const dedicated = usable.filter((page) => !page.front_page && page.url !== "home");
+  const candidates = dedicated.length ? dedicated : usable;
+  if (!candidates.length) return { status: "none" };
+  if (candidates.length > 1) {
+    return { status: "ambiguous", candidates: candidates.map((page) => page.url) };
   }
-
-  if (matches.length > 1) {
-    return { status: "ambiguous", candidates: matches.map((page) => (page.rawData as IPageData).url) };
-  }
-
-  // Fallback: no tagged pages found. Try home page for legacy courses.
-  // Canvas front_page_url is the slug (e.g. "home"), not a full URL.
-  if (pages.length > 0) {
-    const homePage = pages.find((page) => {
-      const rawData = page.rawData as IPageData;
-      return rawData.url === "home" || rawData.front_page === true;
-    });
-    if (homePage) {
-      const rawData = homePage.rawData as IPageData;
-      return { status: "found", slug: rawData.url, blueprintPageId: rawData.page_id };
-    }
-  }
-
-  return { status: "none" };
+  const [page] = candidates;
+  return { status: "found", slug: page.url, blueprintPageId: page.page_id };
 }
 
 /**

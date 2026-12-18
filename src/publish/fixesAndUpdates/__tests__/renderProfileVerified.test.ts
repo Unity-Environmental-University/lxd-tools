@@ -98,3 +98,27 @@ describe("normaliseName", () => {
     expect(normaliseName("Li &amp; Co")).toBe(normaliseName("Li & Co"));
   });
 });
+
+describe("biography write safety", () => {
+  const profile = { ...randomProfile(rng(1)), displayName: "Test Teacher", bio: "<p>New biography</p>" };
+  const heading = "<h2>Meet Your Instructor!</h2>";
+
+  it("does not treat arbitrary paragraphs as a bio", () => {
+    expect(renderProfileVerified(heading + "<div><p>Office hours</p><a>Policies</a></div>", profile, 1).ok).toBe(false);
+  });
+
+  it.each(['<div class="cbt-instructor-bio"></div>', "<p><span>Instructor bio coming soon!</span></p>"])(
+    "writes only the intended slot and reads it back: %s", (slot) => {
+      const result = renderProfileVerified(heading + "<div><p>Office hours</p>" + slot + "<a>Policies</a></div>", profile, 1);
+      if (!result.ok) throw new Error(result.problem);
+      expect(result.written.bio).toContain(profile.bio);
+      expect(result.html).toContain("<p>Office hours</p>");
+      expect(result.html).toContain("<a>Policies</a>");
+      expect(result.html).not.toContain("coming soon");
+    }
+  );
+
+  it("rejects a name-only update when a bio was supplied", () => {
+    expect(renderProfileVerified("<h2 data-profile-name></h2>", profile, 1).ok).toBe(false);
+  });
+});

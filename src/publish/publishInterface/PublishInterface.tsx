@@ -25,7 +25,7 @@ import {
   restrictBlueprintPage,
 } from "@publish/fixesAndUpdates/courseDataStore";
 import { FacultyBiosCourseNotFoundError } from "@ueu/ueu-canvas/profile";
-import { hasDataProfileAttributes, profileFromFacultyPage, readProfileFromPage, renderProfileVerified } from "@publish/fixesAndUpdates/profileRenderer";
+import { hasDataProfileAttributes, profileFromFacultyPage, readTargetProfile, renderProfileVerified } from "@publish/fixesAndUpdates/profileRenderer";
 import { ProfileWriteWarning } from "./ProfileWriteWarning";
 import { sectionKey, SectionKey } from "./sectionKey";
 
@@ -163,8 +163,7 @@ export function PublishInterface({ course, user }: IPublishInterfaceProps) {
 
   async function readTargetPageProfile(section: Course, profileSlug: string | null): Promise<IProfile | null> {
     const targetPage = profileSlug ? await getProfilePage(section.id, profileSlug) : null;
-    const fromTarget = targetPage ? readProfileFromPage(targetPage.body) : null;
-    return fromTarget ?? (await section.getFrontPageProfile());
+    return targetPage ? readTargetProfile(targetPage.body) : null;
   }
 
   async function loadSection(courseId: number, blueprintId: number) {
