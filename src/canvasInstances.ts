@@ -7,7 +7,7 @@ export interface CanvasInstance {
   }[];
 }
 
-const DEFAULT_INSTANCES: Record<string, CanvasInstance> = {
+export const DEFAULT_INSTANCES: Record<string, CanvasInstance> = {
   unity: {
     name: "Unity",
     origin: "https://unity.instructure.com",
