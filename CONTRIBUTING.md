@@ -42,7 +42,7 @@ Note: These dependencies are also defined in the package.json of lxd-tools.
 
 1. At this point, you should test if you're able to build the extension locally. In the `lxd-tools` directory, run `npm run build`. If that fails, you will need to address any errors.
 
-2. If your build is successful, you are ready to start working on code. Work can be done either in the current release branch(for small changes), your own testing branch, or a feature branch(if the work you're doing will go on to be it's own feature.) Make sure you checkout/create a branch that isn't main before you begin working.
+2. If your build is successful, you are ready to start working on code. Work on your own feature or fix branch. Make sure you checkout/create a branch that isn't main before you begin working.
 
 3. After you made changes, please document them in the Unreleased section of the [change log](./CHANGELOG.md)
 
@@ -63,7 +63,7 @@ Note: These dependencies are also defined in the package.json of lxd-tools.
 
 #### 4. Finalizing Your Changes
 
-- Features that have passed testing and are ready to go into the extension can be submitted via PR to the release branch.
+- Features that have passed testing and are ready to go into the extension can be submitted via PR to `main`.
 - Features that still need work may be best placed in their own feature branch.
 
 ## Publishing the Extension
@@ -72,18 +72,16 @@ This guide explains how to publish the LXD Extension.
 
 ### 1. Prepare Your Branches
 
-- **Merge Changes Down:**  
-   Ensure that finished code in feature or development branches are merged down into the release branch.
-- **Push Commits:**  
-   Before starting the publishing process, verify that all users' finished changes on the release branch have been pushed to the remote repository.
+- **Merge to Main:**  
+   Ensure that all finished work for the release has been merged to `main` through pull requests.
 
 ### 2. Update the Version Number
 
 - **Increment the Version:**
-  - Run `npm version <new version>` (e.g., `npm version 3.3.1`, or `npm version patch`). This updates `package.json` **and** both version fields in `package-lock.json` together, so type the version only once. The repo's `.npmrc` sets `git-tag-version=false`, so this does not create a commit or tag; the deploy workflow creates the `v`-prefixed tag and the GitHub Release.
-  - Don't edit the `version` field in `package.json` by hand: the PR's Version Check fails if `package-lock.json` doesn't match.
+  - Run `npm version <new version>` (e.g., `npm version 3.3.1`, or `npm version patch`). This updates `package.json` **and** both version fields in `package-lock.json` together, so type the version only once. The repo's `.npmrc` sets `git-tag-version=false`, so this does not create a commit or tag. Commit the bump and merge it to `main` through a PR.
+  - Don't edit the `version` field in `package.json` by hand: the deploy's version check fails if `package-lock.json` doesn't match.
 
-  - Versioning in incremented based on the following:
+  - Versioning is incremented based on the following:
 
     +0.0.0.1 for a hotfix
     +0.0.1 for sprint-based releases
@@ -113,16 +111,15 @@ This guide explains how to publish the LXD Extension.
 
 ### 5. Publish the Extension
 
-Publishing is automated; there is no local publish command. Before merging, rename the `Unreleased` heading in [CHANGELOG.md](./CHANGELOG.md) to the new version (and add a fresh `Unreleased` section above it), since those entries become the GitHub Release notes.
+Publishing is automated; there is no local publish command. Before tagging, rename the `Unreleased` heading in [CHANGELOG.md](./CHANGELOG.md) to the new version (and add a fresh `Unreleased` section above it), since those entries become the GitHub Release notes.
 
-Merging the release branch into `main` (through a pull request) starts the **Deploy Extension Updates** workflow, which:
+Pushing a `vX.Y.Z` tag on a commit that is on `main` starts the **Deploy Extension Updates** workflow, which:
 
-- Fails if the version in `package.json` has already been deployed.
+- Runs a `verify` job first. It fails unless the tag is `vX.Y.Z`, matches the version in `package.json` and `package-lock.json`, is on a commit in `main`, and has not been deployed before. Nothing else runs if it fails.
 - Builds the extension and signs the Chrome (`.crx`) and Firefox (`.xpi`) packages.
-- Pushes a `release/<version>` branch.
-- Creates the `v<version>` tag and a GitHub Release with the changelog notes, the `.xpi`, and a zip of the unpacked build.
+- Creates a GitHub Release for the pushed `v<version>` tag with the changelog notes, the `.xpi`, and a zip of the unpacked build.
 
-See [docs/BUILD_PROCESS.md](docs/BUILD_PROCESS.md) for details, including how to re-run a failed deploy. PRs to main are blocked if the test workflow or version check workflow fails.
+See [docs/BUILD_PROCESS.md](docs/BUILD_PROCESS.md) for details, including how to re-run a failed deploy. PRs to main are blocked if the test workflow fails.
 
 ### 6. Communicate & Finalize the Release
 
@@ -132,9 +129,9 @@ See [docs/BUILD_PROCESS.md](docs/BUILD_PROCESS.md) for details, including how to
 ### Summary
 
 1. **Merge Changes Down:**
-   - Consolidate updates from various branches into the release branch.
+   - Merge finished work to `main` through pull requests.
 2. **Increment the Version:**
-   - Run `npm version <new version>` (updates `package.json` and `package-lock.json`; no commit or tag is made).
+   - Run `npm version <new version>` (updates `package.json` and `package-lock.json`; no commit or tag is made) and merge the bump to `main`.
 3. **Run Tests and Checks:**
    - Run `npm test`, `npm run lint`, `npm run typecheck` and `npm run knip`. Ensure everything passes (fix any failures).
 4. **Build Locally**
@@ -143,6 +140,6 @@ See [docs/BUILD_PROCESS.md](docs/BUILD_PROCESS.md) for details, including how to
    - Manually verify that the extension works as intended.
 6. **Publish:**
    - Move the version's entries in `CHANGELOG.md` under a heading for the new version.
-   - Merge changes in lxd-tools to main; the deploy workflow publishes the extension automatically.
+   - With the bump merged to main, tag that commit and push the tag (`git tag v<version> && git push origin v<version>`); the deploy workflow verifies the version and publishes the extension.
 7. **Notify the Team:**
    - Communicate the new release to the team.
