@@ -1,18 +1,20 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import PublishApp from "./PublishApp";
+import {findAnchor} from "@/canvasAnchors";
+//comment for publish test
 import { setInstance } from "@ueu/ueu-canvas/instance";
 
 // Faculty Bios discovery uses this origin for its cache key and diagnostics.
 setInstance({ baseUrl: window.location.origin });
 const root = document.createElement("div");
-const courseStatusEl = document.body.querySelector("#course_status");
-const sidebarEl = document.getElementById("right-side");
-let _rootAnchor: Element;
+const courseStatusEl = findAnchor("courseStatus");
 if (courseStatusEl) {
   courseStatusEl.append(root);
-} else if (sidebarEl) {
-  sidebarEl.insertBefore(root, sidebarEl.firstElementChild);
+} else {
+  // Account settings pages have no course status block, so mount at the top of the sidebar.
+  const sidebarEl = findAnchor("courseSidebar");
+  sidebarEl?.insertBefore(root, sidebarEl.firstElementChild);
 }
 
 const rootDiv = ReactDOM.createRoot(root);

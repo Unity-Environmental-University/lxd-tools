@@ -1,3 +1,4 @@
+import {anchor} from "@/canvasAnchors";
 // helper functions for extracting & importing content into syllabus body
 
 // takes html string, parses it, and returns the first HTMLElement with class "cbt-video-container"
@@ -34,7 +35,7 @@ export function clearMatsSection(syllabusBody: string): string {
 
   // find all divs with class "content" in syllabus, then find
   // the one that contains "Week 1 Learning Materials" - thats where we want to import
-  const targetDiv = Array.from(syllabusDoc.querySelectorAll(".content")).find((div) =>
+  const targetDiv = Array.from(syllabusDoc.querySelectorAll(anchor("syllabusContentBlock"))).find((div) =>
     div.textContent?.includes(textHeader)
   );
 
@@ -87,7 +88,7 @@ export function importContentIntoSyllabus(
   // find all divs with class "content" in syllabus, then find
   // the one that contains "Week 1 Learning Materials" - thats where we want to import
   // TODO I use this same targetdiv a lot - make a function for this
-  const targetDiv = Array.from(syllabusDoc.querySelectorAll(".content")).find((div) =>
+  const targetDiv = Array.from(syllabusDoc.querySelectorAll(anchor("syllabusContentBlock"))).find((div) =>
     div.textContent?.includes("Week 1 Learning Materials")
   );
 

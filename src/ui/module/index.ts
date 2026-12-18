@@ -5,13 +5,14 @@ import {getNeverLockedPageIds, lockBlueprintChunked, unlockNeverLockedPages} fro
 import {Course} from '@ueu/ueu-canvas/course/Course';
 import {assignmentDataGen, updateAssignmentDueDates} from "@ueu/ueu-canvas/content/assignments";
 import {renderAsyncGen} from "@ueu/ueu-canvas/canvasUtils";
+import {findAnchor} from "@/canvasAnchors";
 
 
 
 (async () => {
     const course = await Course.getFromUrl(document.documentURI);
 
-    const moduleHeader = document.querySelector('.header-bar-right__buttons');
+    const moduleHeader = findAnchor("moduleHeaderButtons");
 
     if (moduleHeader) {
         if (course?.isBlueprint()) {
