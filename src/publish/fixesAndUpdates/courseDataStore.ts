@@ -1,3 +1,4 @@
+import { canReceiveProfile } from "./profileRenderer";
 import { create } from "zustand";
 import { Course } from "@ueu/ueu-canvas/course/Course";
 import { Page } from "@ueu/ueu-canvas/content/pages/Page";
@@ -112,59 +113,45 @@ export const useCourseDataStore = create<CourseDataState>((set, get) => ({
   clear: () => set({ cache: {} }),
 }));
 
-/**
- * The data-attribute convention for profile-bearing pages.
- * A page whose body contains any of these is a profile target.
- */
-const PROFILE_DATA_ATTRS = [
-  "data-profile-name",
-  "data-profile-bio",
-  "data-profile-image",
-];
-
 export type ProfilePageResult =
   | { status: "found"; slug: string; blueprintPageId: number }
   | { status: "none" }
   | { status: "ambiguous"; candidates: string[] };
 
-/**
- * Scan a blueprint's pages to find which page slug carries profile data attributes.
- *
- * Falls back to the home page for legacy courses that don't have explicit
- * data-attribute tags. If no tagged page is found, returns "none" rather than
- * guessing. If more than one tagged page exists, returns "ambiguous" to avoid
- * silently rendering into the wrong page.
- *
- * Call once per blueprint, then use the slug across all its sections.
- */
-export async function findProfilePageSlug(blueprintCourseId: number, instance?: string): Promise<ProfilePageResult> {
+/** Match usable section layouts to blueprint IDs for locks. Home is a fallback. */
+export async function findProfilePageSlug(
+  blueprintCourseId: number, instance?: string, sectionId?: number
+): Promise<ProfilePageResult> {
   const pages = await useCourseDataStore.getState().getPages(blueprintCourseId, instance);
 
-  const matches = pages.filter((page) => PROFILE_DATA_ATTRS.some((attr) => (page.body ?? "").includes(attr)));
-
-  if (matches.length === 1) {
-    const rawData = matches[0].rawData as IPageData;
-    return { status: "found", slug: rawData.url, blueprintPageId: rawData.page_id };
-  }
-
-  if (matches.length > 1) {
-    return { status: "ambiguous", candidates: matches.map((page) => (page.rawData as IPageData).url) };
-  }
-
-  // Fallback: no tagged pages found. Try home page for legacy courses.
-  // Canvas front_page_url is the slug (e.g. "home"), not a full URL.
-  if (pages.length > 0) {
-    const homePage = pages.find((page) => {
-      const rawData = page.rawData as IPageData;
-      return rawData.url === "home" || rawData.front_page === true;
-    });
-    if (homePage) {
-      const rawData = homePage.rawData as IPageData;
-      return { status: "found", slug: rawData.url, blueprintPageId: rawData.page_id };
+  const targets = sectionId === undefined ? pages : await useCourseDataStore.getState().getPages(sectionId, instance);
+  // Check each course separately. The slug must identify both the lock and the write target.
+  const duplicates = new Set<string>();
+  function indexPages(coursePages: Page[]) {
+    const index = new Map<string, Page>();
+    for (const page of coursePages) {
+      const slug = (page.rawData as IPageData).url;
+      if (index.has(slug)) duplicates.add(slug);
+      else index.set(slug, page);
     }
+    return index;
   }
+  const blueprint = indexPages(pages);
+  const bySlug = targets === pages ? blueprint : indexPages(targets);
+  if (duplicates.size) return { status: "ambiguous", candidates: Array.from(duplicates) };
 
-  return { status: "none" };
+  const usable = pages.map((page) => page.rawData as IPageData).filter(({ url }) => {
+    const target = bySlug.get(url);
+    return target && canReceiveProfile(target.body ?? "");
+  });
+  const dedicated = usable.filter((page) => !page.front_page && page.url !== "home");
+  const candidates = dedicated.length ? dedicated : usable;
+  if (!candidates.length) return { status: "none" };
+  if (candidates.length > 1) {
+    return { status: "ambiguous", candidates: candidates.map((page) => page.url) };
+  }
+  const [page] = candidates;
+  return { status: "found", slug: page.url, blueprintPageId: page.page_id };
 }
 
 /**

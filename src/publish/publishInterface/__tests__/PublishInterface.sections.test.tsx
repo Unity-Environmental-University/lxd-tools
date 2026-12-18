@@ -1,3 +1,4 @@
+import { getProfileFromPage } from "@ueu/ueu-canvas/profile";
 import { mockCourseData } from "@ueu/ueu-canvas/course/__mocks__/mockCourseData";
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -47,7 +48,6 @@ jest.mock("@publish/fixesAndUpdates/courseDataStore", () => ({
 
 jest.mock("@publish/fixesAndUpdates/profileRenderer", () => ({
   ...jest.requireActual("@publish/fixesAndUpdates/profileRenderer"),
-  readProfileFromPage: jest.fn(() => null),
   renderProfileVerified: jest.fn(() => ({ ok: true, html: "<p>rendered</p>" })),
 }));
 
@@ -112,7 +112,7 @@ describe("PublishInterface section actions", () => {
     (getProfilePage as jest.Mock).mockImplementation(async (courseId: number) => {
       const updateContent = jest.fn(async () => undefined);
       updateContentById[String(courseId)] = updateContent;
-      return { body: "<div data-profile-name></div>", updateContent };
+      return { body: "<div data-profile-name></div><div data-profile-bio></div>", updateContent };
     });
     (renderProfileVerified as jest.Mock).mockReturnValue({ ok: true, html: "<p>rendered</p>" });
 
@@ -145,6 +145,30 @@ describe("PublishInterface section actions", () => {
     expect(Object.keys(updateContentById).sort()).toEqual(["2", "4"]);
     expect(updateContentById["2"]).toHaveBeenCalledWith("<p>rendered</p>");
     expect(updateContentById["4"]).toHaveBeenCalledWith("<p>rendered</p>");
+  });
+
+  it("previews the selected legacy page without substituting Home", async () => {
+    (getProfilePage as jest.Mock).mockResolvedValue({
+      body: '<h2>Meet your instructor, Selected Teacher!</h2><div><div class="cbt-instructor-bio">Bio</div></div>',
+    });
+    await openInterface();
+    expect(rowFor("Section 2")).toHaveTextContent("Selected Teacher");
+    expect(Course.prototype.getFrontPageProfile).not.toHaveBeenCalled();
+  });
+
+  it("passes the tagged Faculty Bios content to Set Bios after automatic matching", async () => {
+    const page = { title: "Test User", body: '<div data-profile-bio>Tagged biography</div>' };
+    const match = getProfileFromPage(page as Parameters<typeof getProfileFromPage>[0], user);
+    (renderProfileVerified as jest.Mock).mockImplementation(
+      jest.requireActual("@publish/fixesAndUpdates/profileRenderer").renderProfileVerified
+    );
+    jest.spyOn(Course.prototype, "getPotentialInstructorProfiles").mockResolvedValue([{ ...match, user }]);
+    await openInterface();
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Set Bios" })));
+    expect(updateContentById["2"]).toHaveBeenCalledWith(expect.stringContaining("Tagged biography"));
+    expect(renderProfileVerified).toHaveBeenCalledWith(
+      expect.any(String), expect.objectContaining({ bio: "Tagged biography", sourcePage: page }), 2
+    );
   });
 
   it("Set Bios still writes every section", async () => {

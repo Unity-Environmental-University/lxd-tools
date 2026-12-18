@@ -3,6 +3,10 @@ import ReactDOM from "react-dom/client";
 import PublishApp from "./PublishApp";
 import {findAnchor} from "@/canvasAnchors";
 //comment for publish test
+import { setInstance } from "@ueu/ueu-canvas/instance";
+
+// Faculty Bios discovery uses this origin for its cache key and diagnostics.
+setInstance({ baseUrl: window.location.origin });
 const root = document.createElement("div");
 const courseStatusEl = findAnchor("courseStatus");
 if (courseStatusEl) {

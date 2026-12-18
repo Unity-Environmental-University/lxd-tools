@@ -11,6 +11,7 @@ export interface ISectionRows {
     targetPageProfilesByCourseId: Record<number, IProfile>,
     potentialProfilesByCourseId: Record<number, IProfile[]>,
     errorsByCourseId: Record<number, ICourseRowProps["errors"]>,
+    sectionSlug?: (id: number) => string | null,
     profileSlug?: string | null,
     profileSlugError?: string | null,
     setWorkingSection: (section: Course) => void,
@@ -25,6 +26,7 @@ export function SectionRows({
     targetPageProfilesByCourseId,
     potentialProfilesByCourseId,
     errorsByCourseId,
+    sectionSlug,
     profileSlug,
     profileSlugError,
     setWorkingSection,
@@ -85,14 +87,14 @@ export function SectionRows({
             <div className={'col-sm-2'}><strong>Instructor(s)</strong></div>
         </div>
         {profileSlug
-            ? <div className={'row'}><em>Publishing into page: {profileSlug}</em></div>
+            ? <div className={'row'}><em>Blueprint profile page: {profileSlug}</em></div>
             : <div className={'row alert-danger'}><em>{profileSlugError}</em></div>}
         {sections && sections.toSorted((a, b) => a.name.localeCompare(b.name)).map((course) => (
             <CourseRow
                 instructors={instructorsByCourseId[course.id]}
                 targetPageProfile={targetPageProfilesByCourseId[course.id]}
                 facultyProfileMatches={potentialProfilesByCourseId[course.id]}
-                profileSlug={profileSlug}
+                profileSlug={sectionSlug ? sectionSlug(course.id) : profileSlug}
                 key={sectionKey(course)}
                 errors={errorsByCourseId[course.id]}
                 onSelectSection={(section) => setWorkingSection(section)}
