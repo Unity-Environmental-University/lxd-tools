@@ -30,7 +30,7 @@ function extensionVersion(): string {
 function buildReport(items: readonly MissingAnchor[]): string {
     return [
         "LXD Tools could not find part of this Canvas page.",
-        `Page: ${location.href}`,
+        `Page: ${location.origin}${location.pathname}`,
         `Extension version: ${extensionVersion()}`,
         `Browser: ${navigator.userAgent}`,
         "",
