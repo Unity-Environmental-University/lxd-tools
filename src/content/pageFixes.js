@@ -1,5 +1,7 @@
+import {findAnchor} from "@/canvasAnchors";
+
 (async() => {
-  let link = document.querySelector('[aria-label="Pages. Disabled. Not visible to students"]');
+  let link = findAnchor("pagesNavLink");
   if (link) {
     let url = link.getAttribute('href');
     url = url.replace('wiki', 'pages');

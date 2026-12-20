@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- The "can't find part of this page" notice no longer appears on the theme editor.
 - Removed the rubric organize tool from rubric pages, since Canvas now offers this natively.
 - The SpeedGrader export buttons are now smaller and sit to the left of the "Graded" count. On narrow windows (1350px or less) they stack vertically.
 
@@ -27,6 +28,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Added check to package.json scripts to quickly run all tests and checks that the push action runs.
 
 ### Internal
+
+- Added `src/canvasAnchors.ts`, a single list of the Canvas page elements the extension attaches to, with the page each one lives on and a note on why. The course, module, syllabus, publish, reporting and SpeedGrader code now read their selectors from it, and log a console error when one of those elements isn't found, so a Canvas change is easy to spot.
 
 ## 3.3.3
 
