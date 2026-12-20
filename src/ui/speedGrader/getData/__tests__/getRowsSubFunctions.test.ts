@@ -181,6 +181,12 @@ describe("parseSubmissions", () => {
 
     expect(parseSubmissions(user, userSubmissions)).toEqual([assignmentSubmission]);
   });
+
+  it("keeps every flat submission for this student in order", () => {
+    const first = { ...mockAssignmentSubmission, user_id: user.id, assignment_id: 1 };
+    const second = { ...first, assignment_id: 2 };
+    expect(parseSubmissions(user, [first, { ...first, user_id: 2 }, second])).toEqual([first, second]);
+  });
 });
 
 describe("sortCritAssessments", () => {
