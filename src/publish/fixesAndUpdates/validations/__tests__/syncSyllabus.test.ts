@@ -110,6 +110,123 @@ describe("syncSyllabus", () => {
 		expect(mockCourseInstance.changeSyllabus).not.toHaveBeenCalled();
 	});
 
+	describe("Week 1 section without a callout box", () => {
+		const bareWeek1 = (body: string) =>
+			`<div class="content"><h2>Week 1 Learning Materials Preview</h2>${body}</div>`;
+		const run = async (templateBody: string, courseBody: string) => {
+			mockTemplateCourse.getSyllabus = jest.fn(async () => `<html><body>
+				<table data-course-meta><tr><td>Template meta</td></tr></table>${templateBody}</body></html>`);
+			mockCourseInstance.getSyllabus = jest.fn(async () => `<html><body>
+				<table data-course-meta><tr><td>Course meta</td></tr></table>${courseBody}</body></html>`);
+			mockCourseInstance.changeSyllabus = jest.fn();
+			const result = await syncSyllabus(mockCourseInstance);
+			return { result, saved: mockCourseInstance.changeSyllabus.mock.calls[0]?.[0] as string };
+		};
+
+		test("finds a bare .content section by its heading and keeps the course's version", async () => {
+			const { result, saved } = await run(bareWeek1("<p>TEMPLATE_LM</p>"), bareWeek1("<p>COURSE_LM</p>"));
+			expect(result).toBe(true);
+			expect(saved).toContain("COURSE_LM");
+			expect(saved).not.toContain("TEMPLATE_LM");
+			expect(saved).toContain("Course meta");
+		});
+
+		test("swaps in the whole section when the template wraps it in a callout box", async () => {
+			const { result, saved } = await run(
+				`<div class="cbt-callout-box">Week 1 Learning Materials Preview<p>TEMPLATE_LM</p></div>`,
+				bareWeek1("<p>COURSE_LM</p>"),
+			);
+			expect(result).toBe(true);
+			expect(saved).toContain("COURSE_LM");
+			expect(saved).not.toContain("TEMPLATE_LM");
+			expect(saved).toContain('<div class="content"><h2>Week 1 Learning Materials Preview</h2>');
+		});
+	});
+
+	describe("Week 1 section with sibling Assigned Materials blocks", () => {
+		const bareWithSiblings = (tag: string) =>
+			`<div class="cbt-media-container"><div class="content"><h2>Week 1 Learning Materials Preview</h2><p>${tag}_LECTURE</p></div></div>` +
+			`<div class="scaffold-media-box cbt-content"><h3>Assigned Materials</h3><p>${tag}_ASSIGNED</p></div>` +
+			`<p>WEEKS_2_NOTE_${tag}</p>`;
+		const calloutBox = (tag: string) =>
+			`<div class="cbt-callout-box"><div class="content"><h3>Week 1 Learning Materials Preview</h3><p>${tag}_ALL</p></div></div><p>WEEKS_2_NOTE_${tag}</p>`;
+		const run = async (templateBody: string, courseBody: string) => {
+			mockTemplateCourse.getSyllabus = jest.fn(async () => `<html><body>
+				<table data-course-meta><tr><td>T</td></tr></table>${templateBody}</body></html>`);
+			mockCourseInstance.getSyllabus = jest.fn(async () => `<html><body>
+				<table data-course-meta><tr><td>C</td></tr></table>${courseBody}</body></html>`);
+			mockCourseInstance.changeSyllabus = jest.fn();
+			const ok = await syncSyllabus(mockCourseInstance);
+			return { ok, saved: mockCourseInstance.changeSyllabus.mock.calls[0]?.[0] as string };
+		};
+
+		test("bare course section carries its Assigned Materials into a callout-box template", async () => {
+			const { ok, saved } = await run(calloutBox("TEMPLATE"), bareWithSiblings("COURSE"));
+			expect(ok).toBe(true);
+			expect(saved).toContain("COURSE_LECTURE");
+			expect(saved).toContain("COURSE_ASSIGNED");
+			expect(saved).not.toContain("TEMPLATE_ALL");
+			expect(saved).toContain("WEEKS_2_NOTE_TEMPLATE");
+			expect(saved).not.toContain("WEEKS_2_NOTE_COURSE");
+		});
+
+		test("callout-box course section replaces a bare template section and its Assigned Materials", async () => {
+			const { ok, saved } = await run(bareWithSiblings("TEMPLATE"), calloutBox("COURSE"));
+			expect(ok).toBe(true);
+			expect(saved).toContain("COURSE_ALL");
+			expect(saved).not.toContain("TEMPLATE_LECTURE");
+			expect(saved).not.toContain("TEMPLATE_ASSIGNED");
+			expect(saved).toContain("WEEKS_2_NOTE_TEMPLATE");
+		});
+
+		test("keeps Assigned Materials when the wrapper has no cbt-media-container class", async () => {
+			const wrapped = (tag: string) =>
+				`<div class="scaffold-media-box cbt-content"><div class="content"><h2>Week 1 Learning Materials Preview</h2><p>${tag}_LECTURE</p></div></div>` +
+				`<div class="scaffold-media-box cbt-content"><h3>Assigned Materials</h3><p>${tag}_ASSIGNED</p></div><p>WEEKS_2_NOTE_${tag}</p>`;
+			const { ok, saved } = await run(wrapped("TEMPLATE"), wrapped("COURSE"));
+			expect(ok).toBe(true);
+			expect(saved).toContain("COURSE_ASSIGNED");
+			expect(saved).not.toContain("TEMPLATE_ASSIGNED");
+			expect(saved).toContain("WEEKS_2_NOTE_TEMPLATE");
+		});
+
+		test("keeps Assigned Materials when the lecture shares a container with other content", async () => {
+			const shared = (tag: string) =>
+				`<div class="cbt-table"><table><tr><td>${tag}_POLICIES</td></tr></table>` +
+				`<div class="content"><h2>Week 1 Learning Materials Preview</h2><p>${tag}_LECTURE</p></div></div>` +
+				`<div class="scaffold-media-box cbt-content"><h3>Assigned Materials</h3><p>${tag}_ASSIGNED</p></div><p>WEEKS_2_NOTE_${tag}</p>`;
+			const { ok, saved } = await run(shared("TEMPLATE"), shared("COURSE"));
+			expect(ok).toBe(true);
+			expect(saved).toContain("COURSE_ASSIGNED");
+			expect(saved).toContain("COURSE_LECTURE");
+			expect(saved).not.toContain("TEMPLATE_ASSIGNED");
+			expect(saved).not.toContain("TEMPLATE_LECTURE");
+			expect(saved).toContain("TEMPLATE_POLICIES"); // the surrounding template content is untouched
+			expect(saved).not.toContain("COURSE_POLICIES");
+		});
+
+		test("bare heading section (no container) in the course is carried into a callout-box template", async () => {
+			const headingOnly = `<div class="cbt-table"><table><tr><td>COURSE_POLICIES</td></tr></table>
+				<h3><strong>Week 1 Learning Materials Preview</strong></h3><p>COURSE_INTRO</p><ul><li>COURSE_LIST</li></ul>
+				<p><strong>Learning materials for Weeks 2 forward are organized with the rest of the class.</strong></p><p>COURSE_DISCUSSION_NOTE</p></div>`;
+			const { ok, saved } = await run(calloutBox("TEMPLATE"), headingOnly);
+			expect(ok).toBe(true);
+			expect(saved).toContain("COURSE_INTRO");
+			expect(saved).toContain("COURSE_LIST");
+			expect(saved).not.toContain("TEMPLATE_ALL");
+			expect(saved).not.toContain("COURSE_DISCUSSION_NOTE"); // template's closing text is kept, the course's is not
+			expect(saved).not.toContain("COURSE_POLICIES");
+		});
+
+		test("two bare sections: the course's lecture and assigned materials replace the template's", async () => {
+			const { ok, saved } = await run(bareWithSiblings("TEMPLATE"), bareWithSiblings("COURSE"));
+			expect(ok).toBe(true);
+			expect(saved).toContain("COURSE_ASSIGNED");
+			expect(saved).not.toContain("TEMPLATE_ASSIGNED");
+			expect(saved).not.toContain("TEMPLATE_LECTURE");
+		});
+	});
+
 	describe("template selection", () => {
 		const html = `<html><body>
 			<table data-course-meta><tr><td>m</td></tr></table>

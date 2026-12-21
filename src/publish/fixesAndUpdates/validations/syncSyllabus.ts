@@ -1,4 +1,5 @@
 import { Course, getCourseById } from "@ueu/ueu-canvas";
+import { findLearningMaterialsSection } from "@/utils/learningMaterialsSection";
 import {
 	clearSnapshot,
 	recordSyncedFingerprint,
@@ -84,15 +85,7 @@ export async function syncSyllabusWithResult(
 		const metaTable = parsedCourseSyllabus.querySelector(
 			"table[data-course-meta]",
 		);
-		const calloutBoxes = Array.from(
-			parsedCourseSyllabus.querySelectorAll(".cbt-callout-box"),
-		);
-
-		const learningMaterialsBox = calloutBoxes.find((box) =>
-			box.textContent
-				?.toLowerCase()
-				.includes("week 1 learning materials preview"),
-		);
+		const learningMaterialsBox = findLearningMaterialsSection(parsedCourseSyllabus);
 
 		// Kept from the course, like the banner image, so its Homepage link doesn't turn into the template's
 		const courseInstructorNameHtml = findInstructorNameParagraph(parsedCourseSyllabus)?.outerHTML;
@@ -111,13 +104,15 @@ export async function syncSyllabusWithResult(
 		}
 
 		// Preserve inner content of Week 1 Learning Materials box from the course syllabus
-		const courseLmInnerHTML = learningMaterialsBox.innerHTML;
-		const courseLmOuterHTML = learningMaterialsBox.outerHTML;
+		const courseLmInnerHTML = learningMaterialsBox.nodes[0].innerHTML;
+		const courseLmOuterHTML = learningMaterialsBox.nodes
+			.map((node) => node.outerHTML)
+			.join("");
 		const metaTableHtml = metaTable.outerHTML;
 
 		// Remove from original syllabi
 		metaTable.remove();
-		learningMaterialsBox.remove();
+		learningMaterialsBox.nodes.forEach((node) => node.remove());
 
 		// Build final HTML by combining template syllabus, meta table, banner image and Wk 1 LM
 		const finalTemplateDom = parser.parseFromString(
@@ -129,15 +124,15 @@ export async function syncSyllabusWithResult(
 		finalTemplateDom.querySelector("table[data-course-meta]")?.remove();
 
 		// Inject the course LM inner HTML into the corresponding template LM box (if it exists)
-		const templateLmContainer = Array.from(
-			finalTemplateDom.querySelectorAll(".cbt-callout-box"),
-		).find((box) =>
-			box.textContent
-				?.toLowerCase()
-				.includes("week 1 learning materials preview"),
-		);
-		if (templateLmContainer) {
-			templateLmContainer.innerHTML = courseLmInnerHTML;
+		const templateLm = findLearningMaterialsSection(finalTemplateDom);
+		if (templateLm) {
+			if (templateLm.kind === "callout" && learningMaterialsBox.kind === "callout") {
+				templateLm.nodes[0].innerHTML = courseLmInnerHTML;
+			} else {
+				// Different shapes, or sections made of several blocks: swap the whole section
+				templateLm.nodes[0].insertAdjacentHTML("beforebegin", courseLmOuterHTML);
+				templateLm.nodes.forEach((node) => node.remove());
+			}
 		} else {
 			// Template has no Week 1 box, so keep the course's at the end of the body
 			finalTemplateDom.body.insertAdjacentHTML("beforeend", courseLmOuterHTML);

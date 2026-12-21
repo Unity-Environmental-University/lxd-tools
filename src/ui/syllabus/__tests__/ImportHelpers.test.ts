@@ -192,3 +192,67 @@ describe("importContentIntoSyllabus", () => {
     expect(content[0].textContent).not.toBe(originalFirst); // reversed
   });
 });
+// ─── other shapes of the Week 1 section ───────────────────────────────────────
+
+describe("Week 1 section without a callout box", () => {
+  // The heading is an <h2>, and the Assigned Materials blocks sit next to the lecture's .content div
+  const contentShape = `
+    <div class="scaffold-media-box cbt-content">
+      <div class="content">
+        <h2>Week 1 Learning Materials Preview</h2>
+        <h3>Weekly Lecture:</h3>
+        <div class="cbt-video-container">OLD_VIDEO</div>
+      </div>
+      <div class="scaffold-media-box cbt-content"><h3>Assigned Materials</h3><p>OLD_ASSIGNED</p></div>
+      <p>WEEKS_2_NOTE</p>
+    </div>`;
+
+  // Just a heading followed by loose paragraphs and lists
+  const headingShape = `
+    <div class="cbt-table">
+      <table><tr><td>POLICIES</td></tr></table>
+      <h3><strong>Week 1 Learning Materials Preview</strong></h3>
+      <p>OLD_INTRO</p>
+      <ul><li>OLD_LIST</li></ul>
+      <p><strong>Learning materials for Weeks 2 forward are organized with the rest of the class.</strong></p>
+      <p>DISCUSSION_NOTE</p>
+    </div>`;
+
+  it("keeps an h2 heading and removes the Assigned Materials blocks when clearing", () => {
+    const result = clearMatsSection(contentShape);
+    expect(result).toContain("Week 1 Learning Materials Preview");
+    expect(result).not.toContain("OLD_VIDEO");
+    expect(result).not.toContain("OLD_ASSIGNED");
+    expect(result).toContain("WEEKS_2_NOTE");
+  });
+
+  it("imports into a section whose heading is an h2", () => {
+    const content = [makeElementWithText("div", "NEW_VIDEO")];
+    const result = importContentIntoSyllabus(clearMatsSection(contentShape), content, "p", "beforebegin");
+    expect(result).toContain("NEW_VIDEO");
+    expect(result).toContain("Week 1 Learning Materials Preview");
+  });
+
+  it("clears a bare heading section up to the Weeks 2 note, and nothing past it", () => {
+    const result = clearMatsSection(headingShape);
+    expect(result).toContain("Week 1 Learning Materials Preview");
+    expect(result).not.toContain("OLD_INTRO");
+    expect(result).not.toContain("OLD_LIST");
+    expect(result).toContain("POLICIES");
+    expect(result).toContain("Learning materials for Weeks 2 forward");
+    expect(result).toContain("DISCUSSION_NOTE");
+  });
+
+  it("imports videos and dropdowns into a bare heading section, in order, before the Weeks 2 note", () => {
+    const videos = [makeElementWithText("div", "NEW_VIDEO")];
+    const dropdowns = [makeElementWithText("div", "NEW_DROPDOWN")];
+    let body = clearMatsSection(headingShape);
+    body = importContentIntoSyllabus(body, videos, "p", "beforebegin");
+    body = importContentIntoSyllabus(body, dropdowns, "p", "afterend");
+    const order = ["Week 1 Learning Materials Preview", "NEW_VIDEO", "NEW_DROPDOWN", "Learning materials for Weeks 2 forward"].map(
+      (text) => body.indexOf(text),
+    );
+    expect(order.every((i) => i >= 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+  });
+});

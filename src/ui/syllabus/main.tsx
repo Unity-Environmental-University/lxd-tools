@@ -1,6 +1,7 @@
 import {ImportButton} from "@/ui/syllabus/ImportButton";
 import {SyncUndoBanner} from "@/ui/syllabus/SyncUndoBanner";
 import {loadSnapshot} from "@publish/fixesAndUpdates/validations/syllabusUndo";
+import {findLearningMaterialsSection} from "@/utils/learningMaterialsSection";
 import ReactDOM from "react-dom/client";
 
 // If Syllabus Sync was run on this course recently (from this browser), show the banner to review and undo it
@@ -13,12 +14,11 @@ function addSyncUndoBanner() {
     ReactDOM.createRoot(rootDiv).render(<SyncUndoBanner courseId={courseId} variant="page" />);
 }
 
-// will add the import button to the given location's grandparent if it exists
+// will add the import buttons just above the given location if it has a parent
 function addImportButton(location: Element) {
-    const correctParent = location.parentElement?.parentElement;
-    if (correctParent) {
+    if (location.parentElement) {
         const rootDiv = document.createElement('div');
-        correctParent.insertBefore(rootDiv, correctParent.firstElementChild);
+        location.insertAdjacentElement("beforebegin", rootDiv);
         const importButtonRoot = ReactDOM.createRoot(rootDiv);
         importButtonRoot.render(
             <div>
@@ -48,8 +48,8 @@ export function main() {
     // use that wording in the syllabus - in that case the custom import button
     // should appear at top of page and accept a string indicating what text to
     // look for in syllabus.
-    const location = Array.from(document.querySelectorAll(".content"))
-        .find(h3 => h3.textContent?.includes("Week 1 Learning Materials")); // TODO I re-use this little snippet a lot - make a func?
+    const section = findLearningMaterialsSection(document.getElementById("course_syllabus") ?? document);
+    const location = section?.nodes[0];
     if (location){
         console.log("adding import button to syllabus")
         addImportButton(location);
