@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Removed the rubric organize tool from rubric pages, since Canvas now offers this natively.
 - The SpeedGrader export buttons are now smaller and sit to the left of the "Graded" count. On narrow windows (1350px or less) they stack vertically.
+- Share section detection across syllabus sync and import so callout, content-container, and bare-heading layouts preserve the course’s learning materials and correctly place imported content.
 
 ### Fixed
 
