@@ -217,6 +217,22 @@ describe("getRows", () => {
     expect(result).toEqual([]);
   });
 
+  it("keeps earlier totals and rubric scores when a grouped submission has no assignment", async () => {
+    const result = await getRows({
+      course: mockCourse,
+      enrollment: mockEnrollment,
+      modules: mockModules,
+      userSubmissions: [
+        { user_id: 1, submissions: [mockSubmission, { ...mockSubmission, assignment_id: 2, assignment: null }] },
+      ],
+      assignmentsCollection: mockAssignmentsCollection,
+      instructors: mockInstructors,
+      term: mockTerm,
+    });
+
+    expect(result).toEqual(expectedRows);
+  });
+
   it("should handle missing rubric settings", async () => {
     const _args: IGetRowsConfig = {
       course: mockCourse as SectionData,

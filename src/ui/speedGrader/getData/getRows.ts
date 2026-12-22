@@ -23,7 +23,7 @@ export interface IGetRowsConfig {
   course: SectionData | ICourseData;
   enrollment: IEnrollmentData;
   modules: IModuleData[];
-  userSubmissions: IAssignmentSubmission[];
+  userSubmissions: IAssignmentSubmission[] | { user_id: number; submissions: IAssignmentSubmission[] }[];
   assignmentsCollection: AssignmentsCollection;
   instructors: IUserData[];
   term: ITermData;
@@ -51,7 +51,7 @@ export async function getRows(args: IGetRowsConfig) {
     let rubricSettings;
     if (!assignment) {
       console.warn("No assignment associated with submission");
-      return [];
+      return rows;
     }
     if (assignment.hasOwnProperty("rubric_settings")) {
       rubricSettings = assignment.rubric_settings;
@@ -241,17 +241,8 @@ export function submissionHeader(
   >;
 }
 
-export function parseSubmissions(
-  user: IUserData,
-  userSubmissions: IAssignmentSubmission[] | { user_id: number; submissions: IAssignmentSubmission[] }[]
-) {
-  const singleUserSubmissions = userSubmissions.filter((a) => a.user_id === user.id);
-  if (singleUserSubmissions.length === 0) return [];
-
-  const entry = singleUserSubmissions[0];
-  if ("submissions" in entry) {
-    return entry.submissions;
-  } else {
-    return [entry];
-  }
+export function parseSubmissions(user: IUserData, userSubmissions: IGetRowsConfig["userSubmissions"]) {
+  return userSubmissions
+    .filter((entry) => entry.user_id === user.id)
+    .flatMap((entry) => ("submissions" in entry ? entry.submissions : [entry]));
 }
