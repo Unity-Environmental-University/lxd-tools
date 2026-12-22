@@ -25,6 +25,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Internal
 
+- Releases are now started by pushing a `vX.Y.Z` tag instead of merging to main. A version check runs first and stops the deploy if the tag doesn't match `package.json`, the lockfile or main. The deploy no longer pushes a `release/<version>` branch, and the separate PR version-check workflows are gone.
+
 ## 3.3.3
 
 ### Changed

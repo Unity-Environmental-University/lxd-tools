@@ -3,23 +3,22 @@ name: Deploy Extension Updates
 # Publishes the extension. This is the only workflow that touches production
 # secrets.
 #
-# - push to main: runs when a PR is merged (branch protection should require a
-#   PR for main). Docs/yaml-only changes, and changes only under
-#   .github/release-tools/, are skipped.
-# - workflow_dispatch: manual fallback, e.g. to re-run a failed deploy. Runs
-#   the tip of main only.
+# - push of a `vX.Y.Z` tag: first the `verify` job checks the version (see
+#   below), and only if it passes does the `deploy` job run. To release, merge
+#   the `package.json` version bump to main, then tag that commit and push the
+#   tag: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+# - workflow_dispatch: manual fallback, e.g. to re-run a failed deploy. Choose
+#   the existing `vX.Y.Z` tag as the ref in the "Run workflow" dialog.
 #
-# Triggers are push/dispatch rather than pull_request so that github.ref is
-# refs/heads/main, which lets the production environment be limited to main.
+# `verify` has no environment or secrets. It fails unless the tag is of the form
+# `vX.Y.Z`, matches the version in package.json (and both package-lock.json
+# version fields), points at a commit on main, and has not been released before.
+# Configure the production environment's deployment rules to allow `v*` tags (it
+# can no longer be limited to the main branch).
 on:
   push:
-    branches:
-      - main
-    paths-ignore:
-      - '**/*.md'
-      - '**/*.yml'
-      - '**/*.yaml'
-      - '.github/release-tools/**'
+    tags:
+      - 'v*'
   workflow_dispatch:
 
 # Never run two deploys at once (e.g. a push and a manual run).
@@ -28,8 +27,66 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  verify:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout lxd-tools
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Full history so we can check the tagged commit is on main.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check tag, version and branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! echo "$GITHUB_REF_NAME" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "ERROR: tag $GITHUB_REF_NAME is not of the form vX.Y.Z"; exit 1
+          fi
+          VERSION=$(node -p 'require("./package.json").version')
+          LOCK_VERSION=$(node -p 'require("./package-lock.json").version')
+          LOCK_PKG_VERSION=$(node -p 'require("./package-lock.json").packages[""].version')
+          if [ "$GITHUB_REF_NAME" != "v$VERSION" ]; then
+            echo "ERROR: tag $GITHUB_REF_NAME does not match package.json version $VERSION. Delete the tag, land the version bump on main, and tag again."; exit 1
+          fi
+          if [ "$LOCK_VERSION" != "$VERSION" ] || [ "$LOCK_PKG_VERSION" != "$VERSION" ]; then
+            echo "ERROR: package-lock.json versions ($LOCK_VERSION, $LOCK_PKG_VERSION) do not match package.json ($VERSION). Use npm version to bump."; exit 1
+          fi
+          git fetch --no-tags origin main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" FETCH_HEAD; then
+            echo "ERROR: tagged commit $GITHUB_SHA is not on main. Tag a commit that has been merged to main."; exit 1
+          fi
+          # A version counts as deployed once its GitHub Release exists. The release
+          # is the last deploy step, so a run that failed earlier can simply be
+          # re-run. The v$VERSION tag alone never blocks a re-run (it is what
+          # triggers this workflow).
+          rc=0
+          out=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$VERSION" 2>&1) || rc=$?
+          if [ "$rc" -eq 0 ]; then
+            echo "ERROR: Version $VERSION has already been deployed (release v$VERSION exists). Bump the version and tag again."; exit 1
+          elif echo "$out" | grep -q "HTTP 404"; then
+            echo "OK: no release v$VERSION"
+          else
+            echo "ERROR: could not check for release v$VERSION: $out"; exit 1
+          fi
+          # Versions deployed before the "v" prefix were tagged without it.
+          # ls-remote exits 0 if the tag exists, 2 if not, anything else on error.
+          rc=0
+          git ls-remote --exit-code --tags origin "refs/tags/$VERSION" >/dev/null 2>&1 || rc=$?
+          case $rc in
+            0) echo "ERROR: Version $VERSION has already been deployed (legacy tag $VERSION exists on origin). Bump the version and tag again."; exit 1 ;;
+            2) echo "OK: no legacy tag $VERSION on origin" ;;
+            *) echo "ERROR: could not check origin for tag $VERSION (git ls-remote exit $rc)"; exit 1 ;;
+          esac
+
   deploy:
-    if: github.ref == 'refs/heads/main'
+    needs: verify
     runs-on: ubuntu-22.04
     environment: production
     timeout-minutes: 45
@@ -41,9 +98,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: lxd-tools
-          fetch-tags: true
           # Keep the write-scoped token out of .git/config while dependency and
-          # build code runs; the release branch step below authenticates on its own.
+          # build code runs.
           persist-credentials: false
 
       - name: Setup Node.js
@@ -64,37 +120,11 @@ jobs:
         working-directory: lxd-tools/.github/release-tools
         run: npm ci --ignore-scripts
 
-      - name: Get version and check for duplicates
+      - name: Get version
         id: get_version
         working-directory: lxd-tools
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          VERSION=$(node -p 'require("./package.json").version')
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
-          # A version counts as deployed once its GitHub Release exists. The release
-          # is the last step of the workflow, so a run that failed earlier (even
-          # after pushing the release branch) can simply be re-run. A bare v$VERSION
-          # tag does not block a re-run: `gh release create` reuses an existing tag.
-          rc=0
-          out=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$VERSION" 2>&1) || rc=$?
-          if [ "$rc" -eq 0 ]; then
-            echo "ERROR: Version $VERSION has already been deployed (release v$VERSION exists). Update package.json version before merging."; exit 1
-          elif echo "$out" | grep -q "HTTP 404"; then
-            echo "OK: no release v$VERSION"
-          else
-            echo "ERROR: could not check for release v$VERSION: $out"; exit 1
-          fi
-          # Versions deployed before the "v" prefix were tagged without it. Ask origin
-          # for the tag instead of listing local tags (the checkout is shallow).
-          # ls-remote exits 0 if the tag exists, 2 if not, anything else on error.
-          rc=0
-          git ls-remote --exit-code --tags origin "refs/tags/$VERSION" >/dev/null 2>&1 || rc=$?
-          case $rc in
-            0) echo "ERROR: Version $VERSION has already been deployed (legacy tag $VERSION exists on origin). Update package.json version before merging."; exit 1 ;;
-            2) echo "OK: no legacy tag $VERSION on origin" ;;
-            *) echo "ERROR: could not check origin for tag $VERSION (git ls-remote exit $rc)"; exit 1 ;;
-          esac
+        # The verify job already checked that this matches the tag.
+        run: echo "version=$(node -p 'require("./package.json").version')" >> $GITHUB_OUTPUT
 
       - name: Build extension
         working-directory: lxd-tools
@@ -189,36 +219,16 @@ jobs:
                 done
           done
 
-      - name: Create release branch
-        working-directory: lxd-tools
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          VERSION=${{ steps.get_version.outputs.version }}
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          # The checkout did not persist credentials; authenticate only for this push.
-          git remote set-url origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          # Idempotent for re-runs: skip if an earlier attempt already pushed it.
-          rc=0
-          git ls-remote --exit-code --heads origin "refs/heads/release/$VERSION" >/dev/null 2>&1 || rc=$?
-          case $rc in
-            0) echo "release/$VERSION already exists on origin; skipping" ;;
-            2) git checkout -b "release/$VERSION"
-               git push origin "release/$VERSION" ;;
-            *) echo "ERROR: could not check origin for branch release/$VERSION (git ls-remote exit $rc)"; exit 1 ;;
-          esac
-
       # Last step on purpose: the release existing is what marks this version as
-      # deployed (see the duplicate check), so everything before it is safe to re-run.
-      - name: Tag deployed version and create release
+      # deployed (see the duplicate check in the verify job), so everything before it is safe to re-run.
+      - name: Create release
         working-directory: lxd-tools
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           VERSION=${{ steps.get_version.outputs.version }}
-          # `gh release create` creates the v$VERSION tag on the deployed commit
-          # itself, so tag and release are one API call and can't end up split.
+          # The v$VERSION tag already exists (it triggered this run); the release
+          # attaches to it. --verify-tag fails rather than creating a stray tag.
           # Use the CHANGELOG.md section for this version as the release notes.
           # Matches "## 3.3.1", "## [3.3.1]" and "## [3.3.1] - date" headings, and
           # drops "###" subsections that have no entries under them.
@@ -250,8 +260,8 @@ jobs:
           done
           if grep -q '[^[:space:]]' "$NOTES_FILE"; then
             echo "Using CHANGELOG.md section for $VERSION as release notes"
-            gh release create "v$VERSION" "${ASSETS[@]}" --target "$GITHUB_SHA" --title "v$VERSION" --notes-file "$NOTES_FILE"
+            gh release create "v$VERSION" "${ASSETS[@]}" --verify-tag --title "v$VERSION" --notes-file "$NOTES_FILE"
           else
             echo "::warning::No entries found for $VERSION in CHANGELOG.md; falling back to generated release notes"
-            gh release create "v$VERSION" "${ASSETS[@]}" --target "$GITHUB_SHA" --title "v$VERSION" --generate-notes
+            gh release create "v$VERSION" "${ASSETS[@]}" --verify-tag --title "v$VERSION" --generate-notes
           fi
