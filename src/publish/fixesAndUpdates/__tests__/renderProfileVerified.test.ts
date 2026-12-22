@@ -107,7 +107,34 @@ describe("biography write safety", () => {
     expect(renderProfileVerified(heading + "<div><p>Office hours</p><a>Policies</a></div>", profile, 1).ok).toBe(false);
   });
 
-  it.each(['<div class="cbt-instructor-bio"></div>', "<p><span>Instructor bio coming soon!</span></p>"])(
+  it("lets Curio replace a flat bio block when the first paragraph belongs to that block", () => {
+    const html = heading + "<div><p>Old text</p><p>Instructor bio coming soon!</p></div>";
+    const result = renderProfileVerified(html, profile, 1);
+    if (!result.ok) throw new Error(result.problem);
+    expect(result.html).toContain('<div class="cbt-instructor-bio"><p>New biography</p>');
+    expect(result.html).not.toContain("Old text");
+  });
+
+  it("rejects a flat placeholder if Curio would overwrite a different container", () => {
+    const html = heading + "<div><aside><p>Photo credit</p></aside><p>Instructor bio coming soon!</p></div>";
+    expect(renderProfileVerified(html, profile, 1).ok).toBe(false);
+  });
+
+  it("overwrites the existing bio column without nesting a div or changing the neighboring tiles", () => {
+    const tiles = '<div id="Modules-anchor"><a href="#module">Module 1</a></div>';
+    const html = heading + '<div class="row"><div class="photo"><p>Photo credit</p></div>' +
+      '<div class="col-md-6"><p><span>Instructor bio coming soon!</span></p><p>Old text</p></div></div>' + tiles;
+    const result = renderProfileVerified(html, profile, 1);
+    if (!result.ok) throw new Error(result.problem);
+    const doc = new DOMParser().parseFromString(result.html, "text/html");
+    expect(doc.querySelector(".row > .col-md-6.cbt-instructor-bio > p")?.textContent).toBe("New biography");
+    expect(doc.querySelectorAll(".cbt-instructor-bio")).toHaveLength(1);
+    expect(result.html).not.toContain("Old text");
+    expect(result.html).toContain("Photo credit");
+    expect(result.html).toContain(tiles);
+  });
+
+  it.each(['<div class="cbt-instructor-bio"></div>', "<div><p><span>Instructor bio coming soon!</span></p></div>"])(
     "writes only the intended slot and reads it back: %s", (slot) => {
       const result = renderProfileVerified(heading + "<div><p>Office hours</p>" + slot + "<a>Policies</a></div>", profile, 1);
       if (!result.ok) throw new Error(result.problem);

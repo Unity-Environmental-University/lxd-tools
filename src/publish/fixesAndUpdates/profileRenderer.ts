@@ -201,8 +201,7 @@ export function normaliseName(text: string): string {
 		.trim();
 }
 
-// Curio falls back to replacing the first paragraph's parent if its bio slot
-// is missing or empty. Never let that fallback consume unrelated page content.
+// Curio replaces a marked container or falls back to the first paragraph's parent.
 function prepareLegacyTarget(html: string): string | null {
 	const root = parseHtmlInert(html);
 	const headings = Array.from(root.querySelectorAll("h2")).filter((h) => /meet your instructor/i.test(h.innerHTML));
@@ -220,10 +219,15 @@ function prepareLegacyTarget(html: string): string | null {
 			/^instructor bio coming soon[!.]?$/i.test(p.textContent?.trim() ?? "") && !p.querySelector("a, img, iframe")
 		);
 		if (placeholders.length !== 1) return null;
-		const slot = root.ownerDocument.createElement("div");
-		slot.className = "cbt-instructor-bio";
-		placeholders[0].replaceWith(slot);
-		slot.append(placeholders[0]);
+		// Mark the existing column so Curio overwrites it without adding a layout layer.
+		// Its descendant lookup excludes the block itself, where the fallback already applies.
+		const container = placeholders[0].parentElement;
+		if (!container) return null;
+		if (container === block) {
+			if (block.querySelector("p")?.parentElement !== container) return null;
+			return html;
+		}
+		container.classList.add("cbt-instructor-bio");
 	}
 	return root.innerHTML;
 }
