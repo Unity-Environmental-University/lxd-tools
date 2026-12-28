@@ -142,10 +142,9 @@ content scripts, and service-worker contexts distinct.
 
 Work on a feature/fix branch, preferably in a separate worktree when the main
 checkout needs to stay unchanged. Preserve unrelated user files and changes.
-Record changes in the `[Unreleased]` section of `CHANGELOG.md`. A `release/x.y.z`
-branch holds the work done after `vx.y.z` shipped, up to the next release, so
-everything you change on it belongs under `[Unreleased]`, not in a version
-section that has already been released. Past version sections are history; leave
+Record changes in the `[Unreleased]` section of `CHANGELOG.md`, not in a version
+section that has already been released; `[Unreleased]` is renamed to the new
+version only when a release is prepared. Past version sections are history; leave
 them alone. User-facing changes go under Added/Changed/Fixed, and build, tooling,
 and cleanup work goes under Internal. Write entries in plain, friendly language
 that says what changed for the reader.
@@ -157,22 +156,23 @@ Use `.github/workflows/` as the authority for current automation:
   `lxd-tools/dist-unpacked` (the key-less `npm run build:unpacked` build) because
   Actions checks out the source into `lxd-tools/` and webpack writes inside it.
 - `main-deploy.yml`: production signing, R2 uploads/pruning, build-repository
-  sync, release branches, and GitHub Releases (tag, changelog notes, and
-  build assets) on eligible pushes/manual runs from main.
-- `version-check.yml`: requires a changed package version for applicable PRs
-  into main, and that both version fields in `package-lock.json` match
-  `package.json`; Markdown/YAML-only and release-tools-only changes are excluded.
+  sync, and GitHub Releases (changelog notes and build assets) when a `vX.Y.Z`
+  tag on a commit in main is pushed, or when run manually with such a tag
+  selected. Its `verify` job runs first and must pass before `deploy` starts.
 
-Bump versions with `npm version <version>` (or `patch`/`minor`/`major`), never by
-hand-editing `package.json`: it updates `package.json` and both lockfile version
-fields (`version` and `packages[""].version`) together. The repo's `.npmrc` sets
-`git-tag-version=false`, so it makes no commit or tag; `main-deploy.yml` creates
-the `v`-prefixed release tag (e.g. `v3.3.1`) and GitHub Release. Keep tokens out of `.npmrc`.
+Releases are tag-based. Bump versions with `npm version <version>` (or
+`patch`/`minor`/`major`), never by hand-editing `package.json`: it updates
+`package.json` and both lockfile version fields (`version` and
+`packages[""].version`) together. The bump is committed and merged to main
+through a PR like any other change. The repo's `.npmrc` sets
+`git-tag-version=false`, so npm makes no commit or tag. To release, push a
+`v`-prefixed tag (e.g. `v3.3.1`) on the merged commit; `main-deploy.yml` first
+verifies the tag matches `package.json` and the lockfile, then deploys and creates
+the GitHub Release. Keep tokens out of `.npmrc`.
 
 Do not remind the user about version bumps, changelog entries, or other release
 housekeeping in routine task summaries. The developer already knows the release
-process. Mention it only when they ask, or when a change would actually fail
-`version-check.yml` and they are about to open or merge a PR.
+process. Mention it only when they ask.
 
 Keep build, packaging, artifact discovery, and distribution-copy paths aligned
 when changing output locations. Release tools have their own lockfile under
