@@ -1,3 +1,4 @@
+import { applyPortrait, sourcePortrait } from "./portrait";
 import { IProfile } from "@ueu/ueu-canvas/type";
 import { IUserData } from "@ueu/ueu-canvas/canvasDataDefs";
 import {
@@ -265,7 +266,18 @@ export function renderProfileVerified(
 		if (target === null) {
 			return { ok: false, problem: "No unique instructor bio slot found. Check the bio placeholder." };
 		}
-		rendered = renderProfile(target, profile, courseId);
+		if (profile.sourcePage && !profile.imageLink) {
+			return { ok: false, problem: "Missing or ambiguous Faculty Bios photo. Mark one portrait wrapper with data-profile-image." };
+		}
+		const src = profile.imageLink ?? profile.image?.src;
+		rendered = renderProfile(target, { ...profile, image: undefined, imageLink: null }, courseId);
+		if (src) {
+			try {
+				rendered = applyPortrait(rendered, src, profile.image?.alt || profile.displayName || "");
+			} catch (error) {
+				return { ok: false, problem: error instanceof Error ? error.message : "Cannot apply portrait" };
+			}
+		}
 	} catch {
 		return {
 			ok: false,
@@ -324,22 +336,21 @@ function readProfileByDataAttributes(
 	};
 }
 
-/**
- * Profile for a Faculty Bios page: a page tagged with data-profile-* is read by
- * its tags; an untagged legacy page falls back to the library's layout guessing.
- * Bio pages are titled with the instructor's name, which stands in when the
- * layout guess finds none (e.g. an empty <strong><em></em></strong> shell).
- */
+/** Resolve each source field independently so portrait-only tags preserve legacy text. */
 export function profileFromFacultyPage(
 	page: FacultyPage,
 	user: IUserData,
 ): IProfile {
+	const root = parseHtmlInert(page.body ?? "");
 	const tagged = readProfileFromPage(page.body ?? "", user);
-	const profile = tagged
-		? { ...tagged, sourcePage: page }
-		: getProfileFromPage(page, user);
+	const portrait = sourcePortrait(root);
+	const legacy = tagged?.bio && tagged.displayName ? null : getProfileFromPage(page, user);
 	return {
-		...profile,
-		displayName: profile.displayName?.trim() || page.title?.trim() || null,
+		...tagged,
+		user,
+		sourcePage: page,
+		displayName: tagged?.displayName?.trim() || legacy?.displayName?.trim() || page.title?.trim() || null,
+		bio: tagged?.bio || legacy?.bio || null,
+		imageLink: portrait?.getAttribute("src")?.trim() ? portrait.src : null,
 	};
 }

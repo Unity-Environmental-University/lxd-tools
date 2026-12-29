@@ -16,6 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Set Bios and manual profile search read portrait tags independently and check the photo saved by Canvas.
 - Set Bios replaces the existing instructor column on legacy Home pages without adding a nested box that can collapse the desktop layout.
 
 - Set Bios previews the selected page and checks that the biography fits before saving. Across Canvas instances, it finds instructor pages by layout, falls back to Home when needed, and skips ambiguous matches.

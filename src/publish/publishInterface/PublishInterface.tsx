@@ -1,3 +1,4 @@
+import { verifySavedPortrait } from "@publish/fixesAndUpdates/portrait";
 import React, { useEffect, useReducer, useState } from "react";
 import { useEffectAsync } from "@/ui/utils";
 import { Button } from "react-bootstrap";
@@ -25,7 +26,7 @@ import {
   restrictBlueprintPage,
 } from "@publish/fixesAndUpdates/courseDataStore";
 import { FacultyBiosCourseNotFoundError } from "@ueu/ueu-canvas/profile";
-import { hasDataProfileAttributes, profileFromFacultyPage, readTargetProfile, renderProfileVerified } from "@publish/fixesAndUpdates/profileRenderer";
+import { profileFromFacultyPage, readTargetProfile, renderProfileVerified } from "@publish/fixesAndUpdates/profileRenderer";
 import { ProfileWriteWarning } from "./ProfileWriteWarning";
 import { sectionKey, SectionKey } from "./sectionKey";
 
@@ -189,10 +190,10 @@ export function PublishInterface({ course, user }: IPublishInterfaceProps) {
 
     if (!potentialProfilesByCourseId[section.id]) {
       const matches = await section.getPotentialInstructorProfiles();
-      // Automatic matching uses the legacy parser. Read tagged pages like manual search does.
+      // Use the same per-field parser as manual search.
       const profiles = matches.map((match) => {
         const page = match.sourcePage;
-        if (!page || !hasDataProfileAttributes(page.body ?? "")) return match;
+        if (!page) return match;
         const tagged = profileFromFacultyPage(page, match.user);
         return { ...tagged, user: match.user };
       });
@@ -238,6 +239,7 @@ export function PublishInterface({ course, user }: IPublishInterfaceProps) {
     const unlocked = new Set<number>();
 
     let updatedCount = 0;
+    let unverified = 0;
     try {
       const problems: string[] = [];
       for (const section of sectionsToUpdate) {
@@ -277,7 +279,16 @@ export function PublishInterface({ course, user }: IPublishInterfaceProps) {
           await restrictBlueprintPage(course.id, blueprintPageId, false);
           unlocked.add(blueprintPageId);
         }
-        await targetPage.updateContent(rendered.html);
+        try {
+          await targetPage.updateContent(rendered.html);
+          if (profile.imageLink) await verifySavedPortrait(section.id, profileSlug, profile.imageLink);
+        } catch (error) {
+          unverified++;
+          const reason = error instanceof Error ? error.message : "Could not verify saved profile";
+          sectionError(section, reason);
+          problems.push(`${section.name}: ${reason}`);
+          continue;
+        }
         dispatchTargetPageProfilesByCourseId({
           set: { [section.id]: profile },
         });
@@ -288,7 +299,9 @@ export function PublishInterface({ course, user }: IPublishInterfaceProps) {
     } finally {
       setLoading(false);
     }
-    if (updatedCount > 0 && invalid.length === 0) {
+    if (unverified) {
+      inform(`${updatedCount} verified. ${unverified} save(s) unconfirmed. Check the section pages before retrying.`, "alert-warning");
+    } else if (updatedCount > 0 && invalid.length === 0) {
       success(`${updatedCount} profile(s) updated`);
     } else if (updatedCount > 0) {
       inform(skippedMessage(`${updatedCount} profile(s) updated`, invalid), "alert-warning");

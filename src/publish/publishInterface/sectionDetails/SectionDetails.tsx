@@ -1,3 +1,4 @@
+import { verifySavedPortrait } from "@publish/fixesAndUpdates/portrait";
 import React, {useState} from "react";
 import { readTargetProfile, renderProfileVerified } from "@publish/fixesAndUpdates/profileRenderer";
 import { ProfileWriteWarning } from "../ProfileWriteWarning";
@@ -134,6 +135,7 @@ export function SectionDetails({
         try {
             if (blueprintCourse) await restrictBlueprintPage(blueprintCourse.id, blueprintPageId, false);
             await targetPage.updateContent(rendered.html);
+            if (profile.imageLink) await verifySavedPortrait(section.id, profileSlug, profile.imageLink);
         } catch (e) {
             error(e instanceof Error ? e.message : "Failed to apply profile");
             return;
