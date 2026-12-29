@@ -5,65 +5,17 @@ import { Course } from "@ueu/ueu-canvas/course/Course";
 import { useEffectAsync } from "@/ui/utils";
 import { Alert } from "react-bootstrap";
 import { ITermData } from "@ueu/ueu-canvas/term/Term";
-import { PUBLISH_FORM_EMAIL_TEMPLATE_URL } from "@/publish/consts";
+import { getInstances, getInstanceFromUrl } from "@/canvasInstances";
 import { IPageData } from "@ueu/ueu-canvas/content/pages/types";
 import PageKind from "@ueu/ueu-canvas/content/pages/PageKind";
 
-// Simple cache to store email templates by course ID
-const emailTemplateCache = new Map<number, Promise<string>>();
-
-// Function to fetch email template with caching
-async function fetchEmailTemplate(course: Course): Promise<string> {
-	if (emailTemplateCache.has(course.id)) {
-		return emailTemplateCache.get(course.id)!;
-	}
-
-	const templatePromise = (async () => {
-		if (!course.courseCode) {
-			throw new Error("Course code is required");
-		}
-
-		const parsedCourseCode = course.courseCode.match(/\d+/g);
-		if (!parsedCourseCode) {
-			throw new Error(
-				`Course code ${course.courseCode} does not contain a number`,
-			);
-		}
-
-		// Added these are variables for clarity
-		const ugTemplateId = 7775658;
-		const gradTemplateId = 7773747;
-
-		let templateCourseId: number | null = null;
-
-		if (course.isUndergrad() || course.isCareerInstitute()) {
-			templateCourseId = ugTemplateId;
-		} else if (course.isGrad()) {
-			templateCourseId = gradTemplateId;
-		} else {
-			throw new Error("Unsure which email to grab.");
-		}
-
-		if (templateCourseId) {
-			// Get the publish email from the page in the DEV course
-			const templateEmailPage = (await PageKind.getByString(
-				templateCourseId,
-				"publish-form-email",
-			)) as IPageData;
-			return templateEmailPage.body;
-		} else {
-			const emailResponse = await fetch(PUBLISH_FORM_EMAIL_TEMPLATE_URL);
-			if (!emailResponse.ok) {
-				throw new Error(
-					`${emailResponse.statusText}: ${await emailResponse.text()}`,
-				);
-			}
-			return await emailResponse.text();
-		}
-	})();
-
-	emailTemplateCache.set(course.id, templatePromise);
-	return templatePromise;
+export async function notificationTemplateId(course: Course, origin: string) {
+	const config = getInstanceFromUrl(origin, await getInstances())?.notificationTemplates;
+	if (origin.startsWith("https://careeredge.")) return config?.career;
+	const unity = ["https://unity.instructure.com", "https://unity.test.instructure.com"].includes(origin);
+	if (course.isUndergrad()) return config?.undergraduate ?? (unity ? 7775658 : undefined);
+	if (course.isGrad()) return config?.graduate ?? (unity ? 7773747 : undefined);
+	return course.isCareerInstitute() ? config?.career : undefined;
 }
 
 type EmailLinkProps = {
@@ -152,22 +104,33 @@ export const EmailLink = React.memo(function EmailLink({
 	const [errorMessages, setErrorMessages] = useState<string[]>([]);
 	const [textCopied, setTextCopied] = useState(false);
 
-	useEffectAsync(async () => {
-		// Only fetch if we don't have the template yet
-		if (emailTemplate) return;
-
-		try {
-			const template = await fetchEmailTemplate(course);
-			setEmailTemplate(template);
-		} catch (e: unknown) {
-			console.error(e);
-			const msg = e instanceof Error ? e.message : String(e);
-			setErrorMessages([msg]);
+	const [notice, setNotice] = useState("");
+	React.useEffect(() => {
+		let active = true;
+		setNotice("");
+		setEmailTemplate(undefined);
+		setAdditionsTemplate(undefined);
+		setErrorMessages([]);
+		async function load() {
+			const origin = window.location.origin;
+			const id = await notificationTemplateId(course, origin);
+			if (!active) return;
+			if (!id) {
+				setNotice(origin.startsWith("https://careeredge.") ? "No CE notification template configured." : "No notification template configured.");
+				return;
+			}
+			const page = await PageKind.getByString(id, "publish-form-email") as IPageData;
+			if (!page.body?.trim()) throw new Error("Missing notification template");
+			if (active) setEmailTemplate(page.body);
 		}
-	}, [course.id, emailTemplate]);
+		load().catch(() => {
+			if (active) setNotice("Notification template unavailable.");
+		});
+		return () => { active = false; };
+	}, [course.id, course.courseCode]);
 
 	useEffectAsync(async () => {
-		if (additionsTemplate || !course.id) return;
+		if (!emailTemplate || additionsTemplate || !course.id) return;
 
 		try {
 			const _additionsTemplate = await getAdditionsTemplate(course);
@@ -190,7 +153,7 @@ export const EmailLink = React.memo(function EmailLink({
 			// Surface other errors for debugging
 			console.error("Failed to load email addition template:", e);
 		}
-	}, [course.id]);
+	}, [course.id, emailTemplate]);
 
 	const copyToClipboard = useCallback(async () => {
 		if (!emailTemplate && errorMessages.length > 0) {
@@ -272,9 +235,10 @@ export const EmailLink = React.memo(function EmailLink({
 	return (
 		<>
 			<a href={`mailto:${user.email}?subject=${subject}&bcc=${bcc}`}>
-				{emails.join("; ")}
+				{notice && "Compose email manually: "}{emails.join("; ")}
 			</a>
-			{termData && (
+			{notice && <div role="status">{notice}</div>}
+			{termData && !notice && (
 				<button disabled={!emailTemplate} onClick={copyToClipboard}>
 					{!emailTemplate ? "Loading..." : "Copy Form Email to Clipboard"}
 				</button>

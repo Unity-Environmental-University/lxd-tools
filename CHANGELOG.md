@@ -16,6 +16,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Manage Sections offers manual email composition when the Canvas notification template is unavailable.
+
 - Set Bios replaces the existing instructor column on legacy Home pages without adding a nested box that can collapse the desktop layout.
 
 - Set Bios previews the selected page and checks that the biography fits before saving. Across Canvas instances, it finds instructor pages by layout, falls back to Home when needed, and skips ambiguous matches.
