@@ -116,6 +116,9 @@ export function ProfileTemplateHelp({ blueprintCourse }: ProfileTemplateHelpProp
           </table>
 
           <p>{PROFILE_TEMPLATE_IMAGE_NOTE}</p>
+          <p>On Faculty Bios source pages, put <code>data-profile-image</code> on a wrapper around just
+            the portrait. You can leave the name and bio in their existing legacy format.
+            Mark the portrait explicitly if several images are present.</p>
 
           <h4>Minimal example</h4>
           <pre style={{ background: "#f5f5f5", padding: "12px", overflowX: "auto" }}>{PROFILE_TEMPLATE_EXAMPLE}</pre>

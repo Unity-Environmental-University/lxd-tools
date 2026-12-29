@@ -112,7 +112,7 @@ describe("PublishInterface section actions", () => {
     (getProfilePage as jest.Mock).mockImplementation(async (courseId: number) => {
       const updateContent = jest.fn(async () => undefined);
       updateContentById[String(courseId)] = updateContent;
-      return { body: "<div data-profile-name></div><div data-profile-bio></div>", updateContent };
+      return { body: "<div data-profile-name></div><div data-profile-bio></div><div data-profile-image><img></div>", updateContent };
     });
     (renderProfileVerified as jest.Mock).mockReturnValue({ ok: true, html: "<p>rendered</p>" });
 
@@ -157,13 +157,14 @@ describe("PublishInterface section actions", () => {
   });
 
   it("passes the tagged Faculty Bios content to Set Bios after automatic matching", async () => {
-    const page = { title: "Test User", body: '<div data-profile-bio>Tagged biography</div>' };
+    const page = { title: "Test User", body: '<div data-profile-bio>Tagged biography</div><img src="/files/91/preview">' };
     const match = getProfileFromPage(page as Parameters<typeof getProfileFromPage>[0], user);
     (renderProfileVerified as jest.Mock).mockImplementation(
       jest.requireActual("@publish/fixesAndUpdates/profileRenderer").renderProfileVerified
     );
     jest.spyOn(Course.prototype, "getPotentialInstructorProfiles").mockResolvedValue([{ ...match, user }]);
     await openInterface();
+    fetchMock.mockResponse(JSON.stringify({ body: '<div data-profile-image><img src="/files/91/download"></div>' }));
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Set Bios" })));
     expect(updateContentById["2"]).toHaveBeenCalledWith(expect.stringContaining("Tagged biography"));
     expect(renderProfileVerified).toHaveBeenCalledWith(
