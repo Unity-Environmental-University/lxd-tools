@@ -1,6 +1,7 @@
 export interface CanvasInstance {
   name: string;
   origin: string;
+  notificationTemplates?: { career?: number; undergraduate?: number; graduate?: number };
   accounts: {
     name: string;
     id: number;
