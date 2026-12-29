@@ -1,4 +1,5 @@
-import { createNewCourse, getCourseById, getCourseName } from "@ueu/ueu-canvas/course";
+import { verifyAssignmentCopy } from "./assignmentInventory";
+import { createNewCourse, getCourseName } from "@ueu/ueu-canvas/course";
 import { Alert, Button, Col, FormControl, Row } from "react-bootstrap";
 import { FormEvent, useEffect, useReducer, useState } from "react";
 import { useEffectAsync } from "@/ui/utils";
@@ -26,7 +27,6 @@ import { retireBlueprint } from "@ueu/ueu-canvas/course/retireBlueprint";
 import { academicIntegritySetup } from "./academicIntegritySetup";
 import { aiLiteracySetup } from "@/publish/publishInterface/aiLiteracySetup";
 import { fetchJson } from "@ueu/ueu-canvas/fetch/fetchJson";
-import { formDataify } from "@ueu/ueu-canvas/canvasUtils";
 import { getNeverLockedPageIds, lockBlueprintChunked, unlockNeverLockedPages } from "./lockBlueprintChunked";
 
 export const TERM_NAME_PLACEHOLDER = "Fill in term name here to archive.";
@@ -250,35 +250,8 @@ export function MakeBp({ devCourse, onBpSet, onTermNameSet, onSectionsSet }: IMa
     console.log("Waiting for migration to complete...");
     const migration = await waitForMigrationCompletion(newBpShell.id, startedMigration.id);
     console.log("Migration finished with state:", migration.workflow_state);
-    //Get assignment groups in BP
-    //For each, if there's one with name Assignments, check if it's empty, if it is, kill it and stop.
-    if (migration.workflow_state === "completed") {
-      console.log("We be in the completed state, baby.");
-      try {
-        const bpCourse = await getCourseById(newBpShell.id);
-        if (!bpCourse) throw new Error("We couldn't get the BP course");
-        console.log("BP Course ", bpCourse);
-        const bpAssignmentGroups = await bpCourse.getAssignmentGroups();
-        if (!bpAssignmentGroups) throw new Error("We couldn't get the BP assignment groups");
-        console.log("BP Modules ", bpAssignmentGroups);
-
-        for (const group of bpAssignmentGroups) {
-          if (group.name === "Assignments" && group.group_weight === 0) {
-            const deleteGroup = await fetchJson(`/api/v1/courses/${bpCourse.id}/assignment_groups/${group.id}`, {
-              fetchInit: {
-                method: "DELETE",
-                body: formDataify({}),
-              },
-            });
-            if (deleteGroup.errors) {
-              alert("Failed to delete empty Assignments group in BP. You will need to remove it manually.");
-            }
-          }
-        }
-      } catch (e) {
-        console.error(e);
-      }
-    }
+    // Canvas can merge imported assignments into the shell's zero-weight default group.
+    // Leave all assignment groups intact after the copy.
     setCloningBp(false);
   }
 
@@ -290,6 +263,14 @@ export function MakeBp({ devCourse, onBpSet, onTermNameSet, onSectionsSet }: IMa
     setIsLocking(true);
     let lockFailures: Awaited<ReturnType<typeof lockBlueprintChunked>> = [];
     try {
+      progressCallbacks?.setFinishStatus("Verifying copied assignments...");
+      try {
+        await verifyAssignmentCopy(devCourse.id, currentBp.id);
+      } catch (error) {
+        progressCallbacks?.setFinishStatus("");
+        alert(`Finish Migration stopped. ${error instanceof Error ? error.message : String(error)}`);
+        return;
+      }
       if (!(migration as any).blueprintSet) {
         progressCallbacks?.setFinishStatus("Setting as blueprint...");
         await setAsBlueprint(currentBp.id);
