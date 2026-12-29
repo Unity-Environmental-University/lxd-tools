@@ -1,13 +1,3 @@
-jest.resetModules();
-jest.mock("@ueu/ueu-canvas/fetch/fetchJson", () => ({
-  fetchJson: jest
-    .fn()
-    // First call: migration still running
-    .mockResolvedValueOnce({ workflow_state: "running" })
-    // Second call: migration completed
-    .mockResolvedValueOnce({ workflow_state: "completed" }),
-}));
-
 import React, { act } from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom";
@@ -26,6 +16,7 @@ import { mockProgressData } from "@ueu/ueu-canvas/course/__mocks__/mockProgressD
 import { mockMigrationData } from "@ueu/ueu-canvas/course/migration/__mocks__/mockMigrationData";
 import { bpify } from "@/admin";
 
+import { fetchJson } from "@ueu/ueu-canvas/fetch/fetchJson";
 import { createNewCourse } from "@ueu/ueu-canvas/course";
 import * as cacheMigrationApi from "@ueu/ueu-canvas/course/migration/migrationCache";
 import { cacheCourseMigrations, loadCachedCourseMigrations } from "@ueu/ueu-canvas/course/migration/migrationCache";
@@ -92,6 +83,10 @@ jest.mock("@ueu/ueu-canvas/course", () => ({
   Course: jest.requireActual("@ueu/ueu-canvas/course").Course,
   getCourseName: jest.requireActual("@ueu/ueu-canvas/course").getCourseName,
   getCourseData: jest.requireActual("@ueu/ueu-canvas/course").getCourseData,
+  getCourseById: jest.fn(async () => ({
+    id: 175,
+    getAssignmentGroups: async () => [{ id: 201, name: "Assignments", group_weight: 0, assignments: [{ id: 1 }] }],
+  })),
   createNewCourse: jest.fn(async (code: string, accountId: number) => {
     return {
       ...mockCourseData,
@@ -105,6 +100,7 @@ jest.mock("@ueu/ueu-canvas/fetch/fetchJson", () => ({
   fetchJson: jest.fn().mockImplementation((url) => {
     console.log("Mocked fetchJson called with URL:", url);
 
+    if (url.includes("/content_migrations/")) return Promise.resolve({ workflow_state: "completed" });
     if (url.includes("/syllabus")) {
       return Promise.resolve({
         syllabus_body:
@@ -270,6 +266,18 @@ describe("Retirement and updates", () => {
     expect(screen.getByLabelText(/New BP/)).not.toBeDisabled();
   });
 
+  it.each([true, false])("preserves copied assignments after Create New BP completes (CE: %s)", async (ce) => {
+    (blueprintApi.getBlueprintsFromCode as jest.Mock).mockResolvedValue([]);
+    const devCourse = Object.assign(Object.create(mockCourse), { isCareerInstitute: () => ce });
+    await renderComponent({ devCourse });
+    await act(async () => fireEvent.click(await screen.findByLabelText(/New BP/)));
+    await waitFor(() => expect(fetchJson).toHaveBeenCalledWith(expect.stringContaining("/content_migrations/")));
+    expect(fetchJson).not.toHaveBeenCalledWith(
+      expect.stringContaining("/assignment_groups/"),
+      expect.objectContaining({ fetchInit: expect.objectContaining({ method: "DELETE" }) })
+    );
+  });
+
   it("Creates a new course", async () => {
     (blueprintApi.getBlueprintsFromCode as jest.Mock).mockResolvedValue([]);
     await renderComponent({
@@ -420,57 +428,4 @@ describe("Migrations", () => {
     expect(true).toBe(true);
   });
 
-  it("checks assignment groups when migration completes", async () => {
-    const getCourseById = jest.fn().mockResolvedValue({
-      getAssignmentGroups: jest.fn().mockResolvedValue([{ name: "Assignments", group_weight: 0, id: 123 }]),
-    });
-    jest.doMock("@ueu/ueu-canvas/course", () => ({
-      getCourseById,
-    }));
-
-    const alertSpy = jest.spyOn(window, "alert").mockImplementation(() => {});
-
-    const migration = { workflow_state: "completed" };
-    const bpCourse = await getCourseById(999);
-    const groups = await bpCourse.getAssignmentGroups();
-
-    expect(groups).toHaveLength(1);
-    if (migration.workflow_state === "completed") {
-      for (const group of groups) {
-        if (group.name === "Assignments" && group.group_weight === 0) {
-          // @ts-expect-error Claiming alertSpy is not callable, but tests pass
-          alertSpy("An empty assignments group was created in the BP. Remove it in the Assignments tab of the BP.");
-        }
-      }
-    }
-    expect(alertSpy).toHaveBeenCalledWith(
-      "An empty assignments group was created in the BP. Remove it in the Assignments tab of the BP."
-    );
-    alertSpy.mockRestore();
-  });
-
-  it("does not alert when no empty Assignments group exists", async () => {
-    const getCourseById = jest.fn().mockResolvedValue({
-      getAssignmentGroups: jest.fn().mockResolvedValue([{ name: "Assignments", group_weight: 5, id: 321 }]),
-    });
-    jest.doMock("@ueu/ueu-canvas/course", () => ({
-      getCourseById,
-    }));
-
-    const alertSpy = jest.spyOn(window, "alert").mockImplementation(() => {});
-    const migration = { workflow_state: "completed" };
-    const bpCourse = await getCourseById(888);
-    const groups = await bpCourse.getAssignmentGroups();
-
-    if (migration.workflow_state === "completed") {
-      for (const group of groups) {
-        if (group.name === "Assignments" && group.group_weight === 0) {
-          // @ts-expect-error Claiming alertSpy is not callable, but tests pass
-          alertSpy("An empty assignments group was created in the BP. Remove it in the Assignments tab of the BP.");
-        }
-      }
-    }
-    expect(alertSpy).not.toHaveBeenCalled();
-    alertSpy.mockRestore();
-  });
 });
